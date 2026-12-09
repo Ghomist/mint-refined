@@ -1,0 +1,7 @@
+@import "./styles/rockoon-ui.css";
+
+/* Template folders are copied in by the rockoon-ui installer; list them explicitly
+   so Tailwind v4 always scans them. */
+@source "./components/app";
+@source "./components/backgrounds";
+@source "./lib/rockoon-ui";

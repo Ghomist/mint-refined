@@ -1,0 +1,173 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { restrictToVerticalAxis } from "@/lib/dnd";
+import { BookmarkCheck, Boxes, KeyRound, Plus, RefreshCw, ScanSearch, Upload } from "lucide-react";
+import ListPage from "@/components/app/ListPage";
+import { EmptyState } from "@/components/app/ListRow";
+import { IconAction, ToolbarDivider, ToolbarSearch } from "@/components/app/Toolbar";
+import { Button } from "@/components/ui/button";
+import ModRow from "@/components/mint/ModRow";
+import { openAddDialog } from "@/components/mint/AddModsDialog";
+import { openSubscriptions } from "@/services/subscriptions";
+import { useT } from "@/i18n";
+import { useActiveProfile, useApp } from "@/stores/app";
+import { inspectMods, resolveMods, useMods } from "@/stores/mods";
+import { useInstall } from "@/stores/install";
+import { reorderMods } from "@/services/profile";
+import { startInstall } from "@/services/install";
+import { openTokenDialog } from "@/services/token";
+import { backend, errorText } from "@/backend";
+import { message } from "@/lib/rockoon-ui/feedback";
+
+export default function ModsPage() {
+  const t = useT();
+  const profile = useActiveProfile();
+  const resolved = useMods(s => s.resolved);
+  const inspections = useMods(s => s.inspections);
+  const resolving = useMods(s => s.resolving);
+  const checking = useMods(s => s.checkingUpdates);
+  const dirty = useApp(s => s.game?.dirty ?? false);
+  const hasToken = useApp(s => !!s.settings?.hasToken);
+  const running = useInstall(s => s.running);
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
+
+  const mods = profile?.mods ?? [];
+  const urlsKey = mods.map(m => m.url).join("\n");
+
+  // Resolve (cache first, then online for unknown mods) and inspect downloaded ones.
+  useEffect(() => {
+    const urls = urlsKey ? urlsKey.split("\n") : [];
+    void resolveMods(urls).then(() => inspectMods(urls).catch(() => undefined));
+  }, [urlsKey]);
+
+  const filtered = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    if (!s) return mods;
+    return mods.filter(m => (resolved[m.url]?.name ?? m.url).toLowerCase().includes(s) || m.url.toLowerCase().includes(s));
+  }, [mods, q, resolved]);
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const onDragEnd = (e: DragEndEvent) => {
+    if (!e.over || e.active.id === e.over.id) return;
+    const urls = mods.map(m => m.url);
+    reorderMods(arrayMove(urls, urls.indexOf(String(e.active.id)), urls.indexOf(String(e.over.id))));
+  };
+
+  const checkUpdates = async () => {
+    if (!hasToken) return openTokenDialog();
+    useMods.setState({ checkingUpdates: true });
+    try {
+      const n = await backend.checkModUpdates();
+      await resolveMods(mods.map(m => m.url), true);
+      message.success(n ? t("mods.updatesRefreshed", { n }) : t("mods.upToDate"));
+    } catch (e) {
+      message.error(t("mods.updateCheckFailed"), { description: errorText(e) });
+    } finally {
+      useMods.setState({ checkingUpdates: false });
+    }
+  };
+
+  const enabled = mods.filter(m => m.enabled).length;
+  const authProblem = mods.some(m => resolved[m.url]?.authError);
+
+  return (
+    <ListPage
+      icon={Boxes}
+      title={t("nav.mods")}
+      subtitle={
+        <span className="tabular-nums">
+          {t("mods.subtitle", { n: mods.length, e: enabled })}
+        </span>
+      }
+      loading={!profile}
+      empty={
+        mods.length === 0 ? (
+          <EmptyState
+            icon={<Boxes />}
+            title={t("mods.emptyTitle")}
+            hint={t("mods.emptyHint")}
+            action={
+              <div className="flex gap-2">
+                {hasToken && (
+                  <Button size="sm" variant="outline" onClick={() => void openSubscriptions()}>
+                    <BookmarkCheck />
+                    {t("subs.title")}
+                  </Button>
+                )}
+                <Button size="sm" onClick={openAddDialog}>
+                  <Plus />
+                  {t("mods.add")}
+                </Button>
+              </div>
+            }
+          />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            title={t("common.noResults")}
+            action={
+              <Button size="sm" variant="outline" onClick={() => setQ("")}>
+                {t("common.clearSearch")}
+              </Button>
+            }
+          />
+        ) : (
+          false
+        )
+      }
+      actions={
+        <>
+          <ToolbarSearch value={q} onChange={setQ} placeholder={t("common.search")} />
+          {authProblem && (
+            <Button size="sm" variant="outline" className="text-destructive" onClick={() => openTokenDialog("expired")}>
+              <KeyRound />
+              {t("token.fix")}
+            </Button>
+          )}
+          <ToolbarDivider />
+          <IconAction label={t("subs.title")} onClick={() => void openSubscriptions()} disabled={!hasToken}>
+            <BookmarkCheck />
+          </IconAction>
+          <IconAction label={t("mods.add")} onClick={openAddDialog}>
+            <Plus />
+          </IconAction>
+          <IconAction label={t("mods.checkUpdates")} onClick={() => void checkUpdates()} disabled={checking}>
+            <RefreshCw className={checking || resolving ? "animate-spin" : ""} />
+          </IconAction>
+          <IconAction label={t("nav.lint")} onClick={() => navigate("/lint")}>
+            <ScanSearch />
+          </IconAction>
+          <Button
+            size="sm"
+            className="relative ml-1"
+            onClick={() => void startInstall()}
+            disabled={running}
+            title={dirty && mods.length > 0 ? t("mods.dirty") : undefined}
+          >
+            <Upload />
+            {t("install.apply")}
+            {dirty && mods.length > 0 && (
+              <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-warning" />
+            )}
+          </Button>
+        </>
+      }
+    >
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd} modifiers={[restrictToVerticalAxis]}>
+        <SortableContext items={filtered.map(m => m.url)} strategy={verticalListSortingStrategy}>
+          {filtered.map(m => (
+            <ModRow
+              key={m.url}
+              entry={m}
+              resolved={resolved[m.url]}
+              inspection={inspections[m.url]}
+              dragDisabled={!!q.trim()}
+            />
+          ))}
+        </SortableContext>
+      </DndContext>
+    </ListPage>
+  );
+}

@@ -1,4 +1,15 @@
-/target
-/hook/target
+# Rust
+/core/target
+# Go / Wails
+/build/bin
+/dist
+/internal/kernel/bin/*
+!/internal/kernel/bin/.gitkeep
+# Frontend
+/node_modules
+*.tsbuildinfo
+# Editors
 /.idea
-/result
+/.vscode
+
+/package.json.md5

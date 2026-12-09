@@ -1,0 +1,41 @@
+{
+  "name": "mint-refined",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build:ui": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "build:core": "node scripts/build-core.mjs",
+    "wails:dev": "wails dev",
+    "release:build": "node scripts/build.mjs",
+    "test:go": "go test ./internal/..."
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@tailwindcss/vite": "^4.1.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.460.0",
+    "radix-ui": "^1.4.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.6.0",
+    "sonner": "^1.7.4",
+    "tailwind-merge": "^3.3.0",
+    "tailwindcss": "^4.1.0",
+    "tw-animate-css": "^1.3.0",
+    "zustand": "^4.5.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^18.3.20",
+    "@types/react-dom": "^18.3.6",
+    "@vitejs/plugin-react": "^4.4.0",
+    "typescript": "~5.6.3",
+    "vite": "^6.3.0"
+  }
+}

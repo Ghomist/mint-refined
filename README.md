@@ -1,105 +1,121 @@
-# mint
+<p align="center">
+  <img src="build/appicon.png" width="96" alt="mint-refined" />
+</p>
 
-3rd party mod integration tool for Deep Rock Galactic to download and integrate mods completely
-externally of the game. This enables more stable mod usage as well as offline mod usage. Works for
-both Steam and Microsoft Store versions.
+<h1 align="center">mint-refined</h1>
 
-<img alt="Graphical User Interface" src="https://github.com/trumank/mint/assets/1144160/0305419f-a2af-4349-9d63-12e19d97102f">
+<p align="center">
+  《深岩银河》（Deep Rock Galactic）模组管理器 · 基于 <a href="https://github.com/trumank/mint">trumank/mint</a> 的集成内核重写
+  <br />
+  <a href="https://github.com/Ghomist/mint-refined/releases/latest"><b>下载最新版</b></a> · <a href="#english">English</a>
+</p>
 
-Mods are added via URL to a .pak or .zip containing a .pak. Mods can also be pulled from mod.io.
-Examples:
+---
 
- - `C:\Path\To\Local\Mod.zip`
- - `https://example.org/some-online-mod-repository/public-mod.pak`
- - `https://mod.io/g/drg/m/sandbox-utilities`
+## 这是什么
 
-Mods from mod.io will require an OAuth token which can be obtained from <https://mod.io/me/access>
-when prompted.
+mint-refined 是一个 DRG 模组管理器：从 mod.io、任意下载链接或本地文件收集模组，一键「应用到游戏」。
 
-Most mods work just as if they were loaded via the official integration, but there are still some
-behavioural differences. If a mod is crashing or otherwise behaving differently than when using the
-official integration, *please* create an
-[issue](https://github.com/trumank/mint/issues/new) so it can be addressed.
+它只继承了 [mint](https://github.com/trumank/mint) 的**模组集成原理**（把模组打包进 `mods_P.pak` 并通过钩子挂载蓝图，Rust 内核），其余部分全部重写：
 
-For more details, please consult our [user guide](https://github.com/trumank/mint/wiki).
+- 全新的桌面界面（Go + Wails + React），中文 / English
+- 适配 mod.io 当前的访问方式（原版 mint 已无法正常下载模组）
+- 帮不会创建令牌的用户自动获取 mod.io 令牌
 
-## Usage
+## 功能
 
-This section assumes that you are on Windows and is using the steam version of DRG, working with
-either local `.pak`s or mod.io mods.
+- **一键获取 mod.io 令牌**：打开登录窗口，登录后自动创建一个**只读**令牌并保存（只需你亲自确认一次 mod.io 的 API 条款）。也支持在浏览器里复制令牌自动识别，或手动粘贴。
+- **导入 mod.io 订阅**：拿到令牌后自动列出你在 mod.io 上订阅的 DRG 模组，一键加入配置。
+- **浏览 mod.io**：卡片式浏览，支持搜索、排序和详情预览（截图、简介、更新日志、依赖）。
+- **多套配置**：拖拽调整加载顺序，单独启用 / 禁用，固定版本，自动补全依赖。
+- **本地 / 链接模组**：直接把 `.pak` / `.zip` 拖进窗口，或粘贴任意下载链接。
+- **两种安装方式**：
+  - 集成（默认）：与 mint 相同，打包进 `mods_P.pak` 并安装钩子，兼容所有模组；
+  - 直装：纯资源替换类模组（比如语音包）可以作为独立的 `_P.pak` 放入游戏，不经过集成。程序会检查模组内容，不适合直装时会提醒。
+- **Steam 启动参数**：一键给游戏加上 `-disablemodding`（避免游戏自带的 mod.io 功能干扰集成的模组）。
+- **模组检查**：文件冲突、着色器文件、过时的 pak 版本、uasset/uexp 不成对等。
+- **从 mint 迁移**：检测到原版 mint 的配置时，可一键导入模组列表、令牌和游戏路径。
+- **自动更新**：启动时检查 GitHub Release，有新版本可在设置里一键更新。
+- **单文件**：只有一个 `mint-refined.exe`，内核与钩子都内置。
 
-First, download the [latest release](https://github.com/trumank/mint/releases/latest)
-compatible with your architecture. For windows, this will be the
-`mint-x86_64-pc-windows-msvc.zip`. Extract this to anywhere you'd like to keep the
-executable.
+## 快速开始
 
-Then, we'll need to perform some first-time setup.
+1. 从 [Releases](https://github.com/Ghomist/mint-refined/releases/latest) 下载 `mint-refined.exe`，放到任意文件夹运行。
+2. 程序会自动检测 Steam 版游戏；找不到时手动选择游戏目录（Xbox / 微软商店版也支持）。
+3. 点「连接 mod.io」→「打开登录窗口」，登录 mod.io（可用 Steam 登录），剩下的会自动完成。
+4. 添加模组：导入订阅、在「浏览 mod.io」里添加、粘贴链接，或把文件拖进窗口。
+5. 点「应用到游戏」，然后「启动游戏」。
 
-### First Time Setup
+移除所有模组：「设置 → 游戏 → 移除游戏中的模组」，会删除 `mods_P.pak`、钩子 DLL 和直装的 pak，恢复原版游戏。
 
-We need to provide the tool with the path to `FSD-WindowsNoEditor.pak` and a mod.io OAuth token if
-you want to use mod.io mods. These can be configured in the settings menu (cogwheel located in the
-bottom toolbar).
+> **运行环境**：Windows 10 / 11，需要 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)（Windows 11 自带）。
+> 程序未做代码签名，首次运行如果出现 SmartScreen 提示，点「更多信息 → 仍要运行」。
 
-<img alt="Settings menu" src="https://github.com/trumank/mint/assets/1144160/b009a74c-b13a-4b84-95f9-4c59c6debb62">
+## 安全与隐私
 
-#### Locating the DRG `FSD-WindowsNoEditor.pak`
+- mod.io 令牌只保存在本机，只发送给 mod.io，**只用于读取**：mint-refined 不会替你订阅、评分或修改任何内容。自动创建的令牌只勾选 Read 权限。
+- 修改 Steam 启动参数时，会先备份 `localconfig.vdf`（`*.mint-refined.bak`），只改动 DRG 的启动选项这一处。Steam 运行时会覆盖这个文件，所以需要先让 Steam 正常退出，写入后再自动重新打开（会先征求你的同意）。
+- 模组简介只以纯文本显示，不会渲染网页内容。
 
-If the tool fails to detect your DRG installation, then you can manually browse to add the path to
-`FSD-WindowsNoEditor.pak`.
+## 数据位置
 
-This file is located under the `FSD` folder inside your DRG installation directory, e.g.
+| 内容 | 位置 |
+| --- | --- |
+| 设置、配置、令牌 | `%APPDATA%\mint-refined` |
+| 下载缓存、日志、内核 | `%LOCALAPPDATA%\mint-refined` |
+
+设置环境变量 `MINT_REFINED_HOME` 可以把所有数据放到指定文件夹（便携模式）。
+
+## 从源码构建
+
+需要：Windows、[Go](https://go.dev/) 1.26+、[Rust](https://rustup.rs/) nightly（`core/rust-toolchain.toml` 会自动选择）、Node.js 22+ 与 [pnpm](https://pnpm.io/)、[Wails v2 CLI](https://wails.io/docs/gettingstarted/installation)。
+
+```sh
+pnpm install
+pnpm build:core          # 编译 Rust 内核，放到 internal/kernel/bin 供嵌入
+wails dev                # 开发模式
+pnpm release:build       # 发布构建：build/bin/mint-refined.exe（版本号取自 package.json）
+go test ./internal/...   # Go 测试
+```
+
+目录结构：
 
 ```
-E:\SteamLibrary\steamapps\common\Deep Rock Galactic\FSD\FSD-WindowsNoEditor.pak
+core/        Rust 内核 mint-core（模组集成、钩子 DLL、检查），源自 mint
+internal/    Go 后端（mod.io、下载、配置、安装、Steam、令牌助手、自动更新）
+src/         React 前端
 ```
 
-#### Adding a mod.io OAuth Token
+## 致谢
 
-Inside the settings menu, there is a modio setting (cogwheel). If you click on that, it will prompt
-for an mod.io OAuth token.
+- [trumank/mint](https://github.com/trumank/mint) 及其贡献者：模组集成内核与钩子来自 mint。
+- 本项目与 Ghost Ship Games、mod.io 无关。
 
-To generate a mod.io OAuth token, you'll need to visit <https://mod.io/me/access>. You'll need to
-accept the API terms and conditions.
+## 许可证
 
-<img alt="mod.io Access page" src="https://github.com/trumank/mint/assets/1144160/2aeb6135-71c2-4c3c-8979-49e84b276bed">
+[MIT](LICENSE)
 
-Then, you'll need to add a new client under OAuth Access, call it e.g. "DRG Mod Integration".
+---
 
-For that client, create a new token named e.g. "modio-access" with Read-only scope. Copy the token
-into the integration tool's prompt.
+<a id="english"></a>
 
-### Adding Mods
+## English
 
-After these steps, you can now add local mods or mod.io mods.
+mint-refined is a mod manager for **Deep Rock Galactic**. It keeps the mod integration kernel of [mint](https://github.com/trumank/mint) (Rust: bundles mods into `mods_P.pak` and hooks blueprints) and rewrites everything else with a new Go + Wails + React desktop app.
 
-#### Adding mod.io mods
+**Highlights**
 
-Copy the URL to the mod into the "Add mods..." field and hit enter.
+- Works with mod.io's current API (the original mint can no longer download mods).
+- One-click mod.io token: log in inside a built-in window and a **read-only** token is created and saved for you (you only confirm mod.io's API terms yourself).
+- Imports your mod.io subscriptions, card-style mod.io browser with previews, multiple profiles with drag-and-drop load order, local / URL mods, version pinning, dependency resolution.
+- Two install modes: *integrate* (like mint, works for every mod) and *direct* (asset-only mods such as voice packs go in as their own `_P.pak`).
+- Sets the `-disablemodding` Steam launch option for you, mod lints, import from mint, self-update from GitHub Releases.
+- Ships as a single `mint-refined.exe`. Chinese and English UI.
 
-You can obtain a list of your subscribed mods list using the "Copy Mod URLs"
-button via [A Better Modding Menu](https://mod.io/g/drg/m/a-better-modding-menu)
-in game:
+**Getting started**: download `mint-refined.exe` from [Releases](https://github.com/Ghomist/mint-refined/releases/latest), run it, click *Connect mod.io → Open login window*, add or import mods, then *Apply to game* and *Launch game*. Requires Windows 10/11 with the WebView2 runtime. The exe is not code-signed; if SmartScreen warns, choose *More info → Run anyway*.
 
-![Copy Mod URLs](https://github.com/trumank/mint/assets/1144160/375f441f-4762-4549-a241-1b54ed391b2f)
+**Privacy**: the token stays on your machine, is only sent to mod.io and is only used for reading. Before editing Steam's `localconfig.vdf`, a backup is written and Steam is closed gracefully (with your consent) and restarted.
 
-#### Adding a local mod
+**Building**: see the commands above (Go 1.26+, Rust nightly, Node 22+ with pnpm, Wails v2 CLI).
 
-You can either drag and drop a local `.pak` file on to the tool window, or add the path to the
-local `.pak` in the same "Add mods..." field.
-
-### Updating Cache
-
-The versioned mod.io mods are *cached*. If you want to update to the latest version of your mods,
-you'll need to press the "Update cache" button.
-
-### Installing/uninstalling mods
-
-Once you are happy with your mod profile, you can install the mods by pressing the "Install mods"
-button, and uninstall them with the "Uninstall mods" button. **This must be done while the game is
-closed.**
-
-## Using integrated mod support again
-
-If you want to go back to the integrated mod support again, you must uninstall the mods installed by
-mint. Then, launch the game normally.
+Licensed under [MIT](LICENSE). Not affiliated with Ghost Ship Games or mod.io.

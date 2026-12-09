@@ -1,0 +1,22 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "mint-refined",
+  "outputfilename": "mint-refined",
+  "frontend:dir": ".",
+  "frontend:install": "pnpm install",
+  "frontend:build": "pnpm build:ui",
+  "frontend:dev:watcher": "pnpm dev",
+  "frontend:dev:serverUrl": "http://127.0.0.1:1430",
+  "wailsjsdir": "./src",
+  "version": "2",
+  "author": {
+    "name": "Ghomist"
+  },
+  "info": {
+    "companyName": "Ghomist",
+    "productName": "mint-refined",
+    "productVersion": "0.3.0",
+    "copyright": "MIT",
+    "comments": "Deep Rock Galactic mod manager (based on trumank/mint)"
+  }
+}
