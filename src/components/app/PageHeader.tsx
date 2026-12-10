@@ -35,7 +35,7 @@ export default function PageHeader({
           <Icon className="size-4.5" />
         </span>
       )}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-24 flex-1 flex-col">
         <h1 className="truncate text-[15px] leading-tight font-semibold">
           {title}
         </h1>

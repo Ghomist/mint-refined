@@ -68,6 +68,10 @@ type Resolved struct {
 	AuthError     bool     `json:"authError,omitempty"`
 	// Pending: no metadata cached yet and we are offline / have no token.
 	Pending bool `json:"pending,omitempty"`
+	// LocalStamp identifies the current content of a local file mod (size +
+	// mtime); LocalUpdated is set when it differs from what was last applied.
+	LocalStamp   string `json:"localStamp,omitempty"`
+	LocalUpdated bool   `json:"localUpdated,omitempty"`
 }
 
 // CanonicalURL is the url a newly added mod should be stored under.
@@ -355,6 +359,7 @@ func (m *Manager) resolveFile(u string) *Resolved {
 	}
 	r.Size = st.Size()
 	r.DateUpdated = st.ModTime().Unix()
+	r.LocalStamp = fmt.Sprintf("%d-%d", st.Size(), st.ModTime().UnixNano())
 	r.Cached = true
 	r.Version = st.ModTime().Format("2006-01-02 15:04")
 	return r

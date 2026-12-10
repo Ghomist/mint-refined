@@ -603,6 +603,7 @@ export namespace installer {
 	    gameRoot: string;
 	    integrated: number;
 	    directPaks: string[];
+	    localStamps?: Record<string, string>;
 	
 	    static createFrom(source: any = {}) {
 	        return new State(source);
@@ -616,6 +617,7 @@ export namespace installer {
 	        this.gameRoot = source["gameRoot"];
 	        this.integrated = source["integrated"];
 	        this.directPaks = source["directPaks"];
+	        this.localStamps = source["localStamps"];
 	    }
 	}
 
@@ -674,6 +676,8 @@ export namespace mods {
 	    error?: string;
 	    authError?: boolean;
 	    pending?: boolean;
+	    localStamp?: string;
+	    localUpdated?: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Resolved(source);
@@ -705,6 +709,8 @@ export namespace mods {
 	        this.error = source["error"];
 	        this.authError = source["authError"];
 	        this.pending = source["pending"];
+	        this.localStamp = source["localStamp"];
+	        this.localUpdated = source["localUpdated"];
 	    }
 	}
 

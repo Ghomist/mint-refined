@@ -150,7 +150,12 @@
     "removeTitle": "Remove \"{name}\"?",
     "removeContent": "It is only removed from this profile; the downloaded file stays in the cache.",
     "pending": "Details appear after connecting mod.io",
-    "dirtyShort": "not applied"
+    "dirtyShort": "not applied",
+    "filter": "Tags",
+    "filterByTag": "Filter by mod.io tag",
+    "clearFilter": "Clear filter",
+    "addLocal": "Add local files",
+    "localUpdated": "Source file changed since last apply"
   },
   "mode": {
     "title": "Install mode",

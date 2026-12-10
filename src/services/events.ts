@@ -2,7 +2,8 @@ import { offerSubscriptions } from "@/services/subscriptions";
 import { listen } from "@/platform/events";
 import type { InstallFailure, InstallProgress, InstallState, TokenStatus } from "@/backend";
 import { useInstall } from "@/stores/install";
-import { refreshGame, setToken } from "@/stores/app";
+import { refreshGame, setToken, useApp } from "@/stores/app";
+import { refreshLocalMods } from "@/stores/mods";
 import { useTokenDialog } from "@/services/token";
 import { message } from "@/lib/rockoon-ui/feedback";
 import { t } from "@/i18n";
@@ -46,5 +47,15 @@ export function initEvents(): () => void {
       }
     })
   ];
+  // Local mod files may have been rebuilt in another tool: re-check on focus.
+  const onFocus = () => {
+    const { profiles } = useApp.getState();
+    const p = profiles?.profiles.find(x => x.name === profiles.active);
+    if (!p?.mods.length) return;
+    void refreshLocalMods(p.mods.map(m => m.url)).then(() => refreshGame());
+  };
+  window.addEventListener("focus", onFocus);
+  offs.push(() => window.removeEventListener("focus", onFocus));
+
   return () => offs.forEach(off => off());
 }

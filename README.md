@@ -28,7 +28,8 @@ mint-refined 是一个 DRG 模组管理器：从 mod.io、任意下载链接或�
 - **导入 mod.io 订阅**：拿到令牌后自动列出你在 mod.io 上订阅的 DRG 模组，一键加入配置。
 - **浏览 mod.io**：卡片式浏览，支持搜索、排序和详情预览（截图、简介、更新日志、依赖）。
 - **多套配置**：拖拽调整加载顺序，单独启用 / 禁用，固定版本，自动补全依赖。
-- **本地 / 链接模组**：直接把 `.pak` / `.zip` 拖进窗口，或粘贴任意下载链接。
+- **本地 / 链接模组**：在工具栏添加或直接把 `.pak` / `.zip` 拖进窗口，也可以粘贴任意下载链接；本地源文件改动后会像在线模组一样提示「有更新」。
+- **标签筛选**：模组列表可按 mod.io 标签筛选，配合搜索使用。
 - **两种安装方式**：
   - 集成（默认）：与 mint 相同，打包进 `mods_P.pak` 并安装钩子，兼容所有模组；
   - 直装：纯资源替换类模组（比如语音包）可以作为独立的 `_P.pak` 放入游戏，不经过集成。程序会检查模组内容，不适合直装时会提醒。
@@ -107,7 +108,7 @@ mint-refined is a mod manager for **Deep Rock Galactic**. It keeps the mod integ
 
 - Works with mod.io's current API (the original mint can no longer download mods).
 - One-click mod.io token: log in inside a built-in window and a **read-only** token is created and saved for you (you only confirm mod.io's API terms yourself).
-- Imports your mod.io subscriptions, card-style mod.io browser with previews, multiple profiles with drag-and-drop load order, local / URL mods, version pinning, dependency resolution.
+- Imports your mod.io subscriptions, card-style mod.io browser with previews, multiple profiles with drag-and-drop load order, tag filtering, local / URL mods (with "update available" when the local file changes), version pinning, dependency resolution.
 - Two install modes: *integrate* (like mint, works for every mod) and *direct* (asset-only mods such as voice packs go in as their own `_P.pak`).
 - Sets the `-disablemodding` Steam launch option for you, mod lints, import from mint, self-update from GitHub Releases.
 - Ships as a single `mint-refined.exe`. Chinese and English UI.

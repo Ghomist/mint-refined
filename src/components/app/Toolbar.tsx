@@ -82,7 +82,7 @@ export function ToolbarSearch({
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-8 w-44 bg-background pr-7 pl-8 text-sm lg:w-56"
+        className="h-8 w-36 bg-background pr-7 pl-8 text-sm lg:w-56"
       />
       {value && (
         <button

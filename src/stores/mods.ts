@@ -49,9 +49,27 @@ export async function inspectMods(urls: string[]) {
   return res;
 }
 
-/** True when a mod.io mod has a newer file than the one it is pinned to. */
+/**
+ * True when a mod.io mod has a newer file than the one it is pinned to, or a
+ * local file mod changed on disk since it was last applied.
+ */
 export function hasUpdate(r: Resolved | undefined) {
-  return !!r && r.pinned && r.latestFileId !== 0 && r.latestFileId !== r.fileId;
+  if (!r) return false;
+  if (r.localUpdated) return true;
+  return r.pinned && r.latestFileId !== 0 && r.latestFileId !== r.fileId;
+}
+
+/** Re-stat local file mods (cheap) so edits made elsewhere show up right away. */
+export async function refreshLocalMods(urls: string[]) {
+  const local = urls.filter(u => {
+    const r = useMods.getState().resolved[u];
+    return r ? r.provider === "file" : !/^https?:\/\//i.test(u);
+  });
+  if (!local.length) return;
+  const list = await backend.resolve(local, false);
+  const next = { ...useMods.getState().resolved };
+  for (const r of list) next[r.url] = r;
+  useMods.setState({ resolved: next });
 }
 
 /** A downloaded/local mod that only overrides assets (no init actors / registry). */

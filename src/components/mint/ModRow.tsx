@@ -125,7 +125,7 @@ function ModRow({
             {direct && <Tag className="border-primary/40 text-primary">{t("mode.directShort")}</Tag>}
             {(entry.required || r?.requiredByAll) && <Tag>{t("mods.required")}</Tag>}
             {r?.pinned && <Tag>{t("mods.pinned")}</Tag>}
-            {hasUpdate(r) && <span className="text-primary">{t("mods.updateAvailable")}</span>}
+            {hasUpdate(r) && <span className="text-primary" title={r?.localUpdated ? t("mods.localUpdated") : undefined}>{t("mods.updateAvailable")}</span>}
             {r?.pending && !r.cached ? (
               <span className="truncate">{t("mods.pending")}</span>
             ) : r?.error && !r.cached ? (

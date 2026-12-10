@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"mint-refined/internal/installer"
 	"os"
 	"path/filepath"
 	"strings"
@@ -164,7 +165,9 @@ func (a *App) ResolveMods(urls []string, online bool) []*mods.Resolved {
 	if online && a.settings.Get().ModioToken == "" {
 		online = false
 	}
-	return a.mods.ResolveAll(ctx, urls, online)
+	list := a.mods.ResolveAll(ctx, urls, online)
+	installer.MarkLocalUpdates(a.inst.LoadState(), list)
+	return list
 }
 
 // CheckModUpdates refreshes mod.io metadata for the active profile.

@@ -61,6 +61,24 @@ type State struct {
 	GameRoot    string   `json:"gameRoot"`
 	Integrated  int      `json:"integrated"`
 	DirectPaks  []string `json:"directPaks"`
+	// LocalStamps: url -> LocalStamp of each local file mod at install time.
+	LocalStamps map[string]string `json:"localStamps,omitempty"`
+}
+
+// MarkLocalUpdates flags local file mods whose source changed since they were
+// last applied (shown like an online update).
+func MarkLocalUpdates(st *State, list []*mods.Resolved) {
+	if st == nil || len(st.LocalStamps) == 0 {
+		return
+	}
+	for _, r := range list {
+		if r == nil || r.LocalStamp == "" {
+			continue
+		}
+		if old, ok := st.LocalStamps[r.URL]; ok && old != r.LocalStamp {
+			r.LocalUpdated = true
+		}
+	}
 }
 
 func (in *Installer) stateFile() string { return filepath.Join(in.Dirs.Data, "install-state.json") }
@@ -79,7 +97,7 @@ func Fingerprint(entries []profiles.ModEntry, resolved []*mods.Resolved) string 
 	for i, e := range entries {
 		fmt.Fprintf(h, "%s|%s|%v|", e.URL, e.Mode, e.Required)
 		if i < len(resolved) && resolved[i] != nil {
-			fmt.Fprintf(h, "%d|%s", resolved[i].FileID, resolved[i].LocalPath)
+			fmt.Fprintf(h, "%d|%s|%s", resolved[i].FileID, resolved[i].LocalPath, resolved[i].LocalStamp)
 		}
 		h.Write([]byte{'\n'})
 	}
@@ -181,6 +199,12 @@ func (in *Installer) Install(ctx context.Context, inst *drg.Installation, p prof
 		GameRoot:    inst.Root,
 		Integrated:  total,
 		DirectPaks:  direct,
+		LocalStamps: map[string]string{},
+	}
+	for _, r := range resolved {
+		if r != nil && r.LocalStamp != "" {
+			st.LocalStamps[r.URL] = r.LocalStamp
+		}
 	}
 	_ = paths.WriteJSON(in.stateFile(), st)
 	emit(Progress{Stage: "done", Current: n, Total: n, Ratio: 1})

@@ -150,7 +150,12 @@
     "removeTitle": "移除「{name}」？",
     "removeContent": "只是从当前配置中移除，已下载的文件会保留在缓存里。",
     "pending": "连接 mod.io 后显示详情",
-    "dirtyShort": "未应用"
+    "dirtyShort": "未应用",
+    "filter": "标签",
+    "filterByTag": "按 mod.io 标签筛选",
+    "clearFilter": "清除筛选",
+    "addLocal": "添加本地文件",
+    "localUpdated": "源文件在上次应用后有改动"
   },
   "mode": {
     "title": "安装方式",

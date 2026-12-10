@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@/lib/dnd";
-import { BookmarkCheck, Boxes, KeyRound, Plus, RefreshCw, ScanSearch, Upload } from "lucide-react";
+import { BookmarkCheck, Boxes, FileUp, Filter, KeyRound, Plus, RefreshCw, ScanSearch, Upload } from "lucide-react";
 import ListPage from "@/components/app/ListPage";
 import { EmptyState } from "@/components/app/ListRow";
 import { IconAction, ToolbarDivider, ToolbarSearch } from "@/components/app/Toolbar";
@@ -15,7 +15,17 @@ import { useT } from "@/i18n";
 import { useActiveProfile, useApp } from "@/stores/app";
 import { inspectMods, resolveMods, useMods } from "@/stores/mods";
 import { useInstall } from "@/stores/install";
-import { reorderMods } from "@/services/profile";
+import { addLocalMods, reorderMods } from "@/services/profile";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 import { startInstall } from "@/services/install";
 import { openTokenDialog } from "@/services/token";
 import { backend, errorText } from "@/backend";
@@ -32,6 +42,7 @@ export default function ModsPage() {
   const hasToken = useApp(s => !!s.settings?.hasToken);
   const running = useInstall(s => s.running);
   const [q, setQ] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const navigate = useNavigate();
 
   const mods = profile?.mods ?? [];
@@ -43,11 +54,24 @@ export default function ModsPage() {
     void resolveMods(urls).then(() => inspectMods(urls).catch(() => undefined));
   }, [urlsKey]);
 
+  // mod.io tags present in this profile, most common first.
+  const tagStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of mods) for (const tag of resolved[m.url]?.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [mods, resolved]);
+
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
-    if (!s) return mods;
-    return mods.filter(m => (resolved[m.url]?.name ?? m.url).toLowerCase().includes(s) || m.url.toLowerCase().includes(s));
-  }, [mods, q, resolved]);
+    return mods.filter(m => {
+      const r = resolved[m.url];
+      if (s && !(r?.name ?? m.url).toLowerCase().includes(s) && !m.url.toLowerCase().includes(s)) return false;
+      // Any of the selected tags matches.
+      if (tags.length && !tags.some(tag => r?.tags?.includes(tag))) return false;
+      return true;
+    });
+  }, [mods, q, tags, resolved]);
+  const filtering = !!q.trim() || tags.length > 0;
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
   const onDragEnd = (e: DragEndEvent) => {
@@ -108,7 +132,14 @@ export default function ModsPage() {
           <EmptyState
             title={t("common.noResults")}
             action={
-              <Button size="sm" variant="outline" onClick={() => setQ("")}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setQ("");
+                  setTags([]);
+                }}
+              >
                 {t("common.clearSearch")}
               </Button>
             }
@@ -120,6 +151,44 @@ export default function ModsPage() {
       actions={
         <>
           <ToolbarSearch value={q} onChange={setQ} placeholder={t("common.search")} />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!tagStats.length}
+                aria-label={t("mods.filterByTag")}
+                title={t("mods.filterByTag")}
+                className={cn("gap-1.5 px-2.5", tags.length > 0 && "border-primary/50 text-primary")}
+              >
+                <Filter />
+                <span className="hidden xl:inline">{t("mods.filter")}</span>
+                {tags.length > 0 && (
+                  <span className="rounded bg-primary/15 px-1 text-[11px] leading-4 tabular-nums">{tags.length}</span>
+                )}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="max-h-80 w-56 overflow-y-auto">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{t("mods.filterByTag")}</DropdownMenuLabel>
+              {tagStats.map(([tag, n]) => (
+                <DropdownMenuCheckboxItem
+                  key={tag}
+                  checked={tags.includes(tag)}
+                  onSelect={e => e.preventDefault()}
+                  onCheckedChange={on => setTags(prev => (on ? [...prev, tag] : prev.filter(x => x !== tag)))}
+                >
+                  <span className="min-w-0 flex-1 truncate">{tag}</span>
+                  <span className="ml-2 text-xs text-muted-foreground tabular-nums">{n}</span>
+                </DropdownMenuCheckboxItem>
+              ))}
+              {tags.length > 0 && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => setTags([])}>{t("mods.clearFilter")}</DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {authProblem && (
             <Button size="sm" variant="outline" className="text-destructive" onClick={() => openTokenDialog("expired")}>
               <KeyRound />
@@ -129,6 +198,9 @@ export default function ModsPage() {
           <ToolbarDivider />
           <IconAction label={t("subs.title")} onClick={() => void openSubscriptions()} disabled={!hasToken}>
             <BookmarkCheck />
+          </IconAction>
+          <IconAction label={t("mods.addLocal")} onClick={() => void addLocalMods()}>
+            <FileUp />
           </IconAction>
           <IconAction label={t("mods.add")} onClick={openAddDialog}>
             <Plus />
@@ -163,7 +235,7 @@ export default function ModsPage() {
               entry={m}
               resolved={resolved[m.url]}
               inspection={inspections[m.url]}
-              dragDisabled={!!q.trim()}
+              dragDisabled={filtering}
             />
           ))}
         </SortableContext>

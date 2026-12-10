@@ -1,3 +1,4 @@
+import { openDialog } from "@/platform/dialog";
 import { backend, errorText, type ModEntry } from "@/backend";
 import { setProfiles, useApp } from "@/stores/app";
 import { resolveMods } from "@/stores/mods";
@@ -56,6 +57,16 @@ export async function removeMod(url: string, name: string) {
 }
 
 /** Add links / paths to the active profile. Returns true if anything was added. */
+/** Pick .pak / .zip files from disk and add them to the active profile. */
+export async function addLocalMods(): Promise<boolean> {
+  const files = await openDialog({
+    title: t("add.pickTitle"),
+    multiple: true,
+    filters: [{ name: t("add.modFiles"), extensions: ["pak", "zip"] }]
+  });
+  return files.length ? addMods(files) : false;
+}
+
 export async function addMods(inputs: string[]): Promise<boolean> {
   const p = active();
   if (!p || inputs.length === 0) return false;

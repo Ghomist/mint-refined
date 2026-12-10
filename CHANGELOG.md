@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add local `.pak` / `.zip` files straight from the mod list toolbar.
+- Local mods now show "update available" when their source file changes after the last apply (re-checked whenever the window regains focus), just like mod.io mods.
+- Filter the mod list by mod.io tags (any of the selected tags), combined with search.
+- Toolbar fits better on narrow windows.
+
 ## 0.3.0
 
 First release of mint-refined: a rewrite of [mint](https://github.com/trumank/mint) that keeps its mod integration kernel.
