@@ -6,7 +6,9 @@ import {update} from '../models';
 import {profiles} from '../models';
 import {drg} from '../models';
 import {mods} from '../models';
+import {netcheck} from '../models';
 import {importer} from '../models';
+import {translate} from '../models';
 
 export function AddMods(arg1:string,arg2:Array<string>):Promise<app.AddResult>;
 
@@ -68,6 +70,8 @@ export function LogPath():Promise<string>;
 
 export function ModVersions(arg1:number):Promise<Array<mods.ModioFile>>;
 
+export function NetworkCheck():Promise<Array<netcheck.Result>>;
+
 export function OpenExternal(arg1:string):Promise<void>;
 
 export function OpenTokenPage():Promise<void>;
@@ -101,6 +105,8 @@ export function StartLoginWindow(arg1:string):Promise<void>;
 export function StartTokenWatch():Promise<void>;
 
 export function StopTokenWatch():Promise<void>;
+
+export function TranslateTexts(arg1:Array<string>,arg2:string):Promise<translate.Result>;
 
 export function Uninstall():Promise<void>;
 

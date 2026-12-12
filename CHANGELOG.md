@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- New Help page: getting started, installing mods, profiles, how it works, and FAQ.
+- New Network page: checks whether mod.io and GitHub can be reached, explains what each is used for, and says where a failed connection broke (DNS, connection, TLS, timeout). The Overview shows the mod.io connection status.
+- New About page with version and updates, project links and license. Settings now only holds settings.
+- Guide dots in the sidebar point to the next thing to do (unfinished setup, changes not applied to the game, new version, first visit to Help). The Overview highlights the next setup step.
+- After adding mods, the success message reminds you to apply them and has an "Apply to game" button; the Mods page shows a notice while changes are not applied.
+- Translate mod descriptions and changelogs into your language from the mod details (Bing, with Google as fallback).
+- Redesigned mod details: fixed header with actions, uncropped screenshot gallery, side panel with stats, file info, game versions, tags and dependencies.
+- "Browse mod.io" is now called "Download".
+- Thin scrollbars without the white track; aligned "added" state on mod cards.
+
 ## 0.4.0
 
 - Add local `.pak` / `.zip` files straight from the mod list toolbar.

@@ -87,7 +87,7 @@ export default function BrowsePage() {
   if (!tokenOk)
     return (
       <ListPage
-        icon={Compass}
+        icon={Download}
         title={t("nav.browse")}
         empty={
           <EmptyState
@@ -107,7 +107,7 @@ export default function BrowsePage() {
 
   return (
     <ListPage
-      icon={Compass}
+      icon={Download}
       title={t("nav.browse")}
       subtitle={hits ? t("browse.results", { n: formatCount(total) }) : undefined}
       loading={hits === null && !error}
@@ -209,7 +209,8 @@ function ModCard({ hit: h, added }: { hit: SearchHit; added: boolean }) {
           </span>
           <span className="min-w-0 flex-1 truncate">{h.author}</span>
           {added ? (
-            <span className="flex shrink-0 items-center gap-1 text-success">
+            // same h-7 as the add button, so both card states line up
+            <span className="flex h-7 shrink-0 items-center gap-1 rounded-md bg-success/10 px-2 font-medium text-success">
               <Check className="size-3.5" />
               {t("browse.added")}
             </span>

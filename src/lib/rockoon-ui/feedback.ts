@@ -12,6 +12,8 @@ interface ToastOptions {
   description?: string;
   /** 毫秒；0 = 不自动消失（需要用户点掉或代码 destroy） */
   duration?: number;
+  /** 右侧一个按钮（比如「立即应用」），点了执行并关闭 */
+  action?: { label: string; onClick: () => void };
 }
 
 export interface ToastHandle {
@@ -28,7 +30,7 @@ const show =
   (text: string, opts: ToastOptions = {}): ToastHandle => {
     const duration =
       opts.duration === 0 || kind === "loading" ? Infinity : opts.duration;
-    const id = toast[kind](text, { description: opts.description, duration });
+    const id = toast[kind](text, { description: opts.description, duration, action: opts.action });
     return {
       destroy: () => toast.dismiss(id),
       update: next => toast.loading(next, { id, duration: Infinity })

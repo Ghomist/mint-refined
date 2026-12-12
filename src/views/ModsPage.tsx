@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { restrictToVerticalAxis } from "@/lib/dnd";
-import { BookmarkCheck, Boxes, FileUp, Filter, KeyRound, Plus, RefreshCw, ScanSearch, Upload } from "lucide-react";
+import { BookmarkCheck, Boxes, FileUp, Filter, Info, KeyRound, Plus, RefreshCw, ScanSearch, Upload } from "lucide-react";
+import { NoticeDot } from "@/components/app/AppSidebar";
 import ListPage from "@/components/app/ListPage";
 import { EmptyState } from "@/components/app/ListRow";
 import { IconAction, ToolbarDivider, ToolbarSearch } from "@/components/app/Toolbar";
@@ -96,6 +97,7 @@ export default function ModsPage() {
 
   const enabled = mods.filter(m => m.enabled).length;
   const authProblem = mods.some(m => resolved[m.url]?.authError);
+  const needsApply = dirty && mods.length > 0 && !running;
 
   return (
     <ListPage
@@ -107,6 +109,18 @@ export default function ModsPage() {
         </span>
       }
       loading={!profile}
+      banner={
+        needsApply && (
+          <div className="flex items-center gap-3 border-b bg-warning/10 px-5 py-2 text-sm">
+            <Info className="size-4 shrink-0 text-warning" />
+            <span className="min-w-0 flex-1">{t("mods.applyHint")}</span>
+            <Button size="sm" variant="outline" onClick={() => void startInstall()}>
+              <Upload />
+              {t("install.apply")}
+            </Button>
+          </div>
+        )
+      }
       empty={
         mods.length === 0 ? (
           <EmptyState
@@ -216,13 +230,11 @@ export default function ModsPage() {
             className="relative ml-1"
             onClick={() => void startInstall()}
             disabled={running}
-            title={dirty && mods.length > 0 ? t("mods.dirty") : undefined}
+            title={needsApply ? t("mods.dirty") : undefined}
           >
             <Upload />
             {t("install.apply")}
-            {dirty && mods.length > 0 && (
-              <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-warning" />
-            )}
+            {needsApply && <NoticeDot tone="warning" className="-top-1 -right-1" />}
           </Button>
         </>
       }

@@ -4,12 +4,12 @@ import {
   BookmarkCheck,
   CheckCircle2,
   Circle,
-  Compass,
   Download,
   FolderOpen,
   Gamepad2,
   Home,
   KeyRound,
+  LifeBuoy,
   Loader2,
   PackageOpen,
   Play,
@@ -17,6 +17,7 @@ import {
   ScanSearch,
   Trash2,
   Upload,
+  Wifi,
   Wrench
 } from "lucide-react";
 import ScrollPage from "@/components/app/ScrollPage";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { useActiveProfile, useApp, setInstallation } from "@/stores/app";
 import { useInstall } from "@/stores/install";
+import { useNetwork, useVerdict } from "@/stores/network";
 import { startInstall, uninstallAll } from "@/services/install";
 import { openTokenDialog } from "@/services/token";
 import { openSubscriptions } from "@/services/subscriptions";
@@ -58,6 +60,9 @@ export default function HomePage() {
   const legacy = useApp(s => s.legacyAvailable && !s.settings?.importedLegacy);
   const running = useInstall(s => s.running);
   const progress = useInstall(s => s.progress);
+  const modioNet = useVerdict("modio");
+  const netRunning = useNetwork(s => s.running);
+  const modioApiMs = useNetwork(s => s.results?.find(r => r.id === "modioApi")?.latencyMs ?? 0);
 
   const mods = useMemo(() => profile?.mods ?? [], [profile]);
   const enabled = mods.filter(m => m.enabled).length;
@@ -65,6 +70,12 @@ export default function HomePage() {
   const installed = !!game?.status.modsPak;
   const dirty = !!game?.dirty && !!installation;
   const steam = installation?.kind === "steam" && !!launch?.supported;
+  const netText =
+    netRunning || !modioNet
+      ? t("common.checking")
+      : modioNet === "ok" || modioNet === "slow"
+        ? `${t(`net.verdict.${modioNet}`)} · ${modioApiMs} ms`
+        : t(`home.net.${modioNet}`);
 
   const detect = async () => {
     try {
@@ -242,6 +253,7 @@ export default function HomePage() {
       : [])
   ];
   const doneCount = steps.filter(s => s.done).length;
+  const nextStep = steps.findIndex(s => !s.done);
 
   return (
     <ScrollPage
@@ -263,7 +275,7 @@ export default function HomePage() {
           {hero.actions && <div className="flex shrink-0 gap-2">{hero.actions}</div>}
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-2 border-t pt-4 sm:grid-cols-3">
+        <div className="mt-5 grid grid-cols-1 gap-2 border-t pt-4 sm:grid-cols-2 xl:grid-cols-4">
           <Fact
             icon={<Gamepad2 />}
             label={t("home.game")}
@@ -291,6 +303,13 @@ export default function HomePage() {
             warn={steam && !launch?.configured}
             onClick={steam && !launch?.configured ? () => void applyLaunchOption() : undefined}
           />
+          <Fact
+            icon={<Wifi />}
+            label={t("home.netLabel")}
+            value={netText}
+            warn={!netRunning && !!modioNet && modioNet !== "ok"}
+            onClick={() => navigate("/network")}
+          />
         </div>
       </section>
 
@@ -301,16 +320,37 @@ export default function HomePage() {
           <span className="text-xs text-muted-foreground tabular-nums">
             {doneCount} / {steps.length}
           </span>
+          <button
+            type="button"
+            onClick={() => navigate("/help")}
+            className="ml-auto flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+          >
+            <LifeBuoy className="size-3.5" />
+            {t("help.newHere")}
+          </button>
         </div>
         {steps.map((s, i) => (
-          <div key={i} className="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2">
+          <div
+            key={i}
+            className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 py-2", i === nextStep && "bg-primary/6 ring-1 ring-primary/25")}
+          >
             {s.done ? (
               <CheckCircle2 className="size-5 shrink-0 text-success" />
+            ) : i === nextStep ? (
+              <span className="relative flex size-5 shrink-0 items-center justify-center">
+                <span className="absolute size-3 animate-ping rounded-full bg-primary/50" />
+                <Circle className="relative size-5 text-primary" />
+              </span>
             ) : (
               <Circle className="size-5 shrink-0 text-muted-foreground/60" />
             )}
             <div className="min-w-0 flex-1">
-              <div className={cn("truncate text-sm font-medium", s.done && "text-muted-foreground")}>{s.title}</div>
+              <div className={cn("flex items-center gap-2 truncate text-sm font-medium", s.done && "text-muted-foreground")}>
+                {s.title}
+                {i === nextStep && (
+                  <span className="rounded bg-primary/12 px-1.5 text-[11px] leading-4.5 font-medium text-primary">{t("guide.next")}</span>
+                )}
+              </div>
               <div className="truncate text-xs text-muted-foreground" title={s.hint}>
                 {s.hint}
               </div>
@@ -323,7 +363,7 @@ export default function HomePage() {
       {/* secondary actions */}
       <section className="flex flex-wrap gap-2">
         <Button size="sm" variant="outline" onClick={() => navigate("/browse")}>
-          <Compass />
+          <Download />
           {t("nav.browse")}
         </Button>
         <Button size="sm" variant="outline" disabled={!tokenOk} onClick={() => void openSubscriptions()}>

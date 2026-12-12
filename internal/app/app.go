@@ -25,6 +25,7 @@ import (
 	"mint-refined/internal/paths"
 	"mint-refined/internal/profiles"
 	"mint-refined/internal/settings"
+	"mint-refined/internal/translate"
 )
 
 type App struct {
@@ -44,6 +45,7 @@ type App struct {
 	opName      string
 	cancelWatch context.CancelFunc // clipboard watcher
 	cancelLogin context.CancelFunc // login window
+	tr          *translate.Translator
 	startupErrs []string
 }
 

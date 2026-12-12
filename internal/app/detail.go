@@ -5,8 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"mint-refined/internal/mods"
 	"mint-refined/internal/modio"
+	"mint-refined/internal/mods"
+	"mint-refined/internal/translate"
 )
 
 type DepRef struct {
@@ -109,3 +110,22 @@ func fillDetail(d *ModDetail, m *modio.Mod) {
 	}
 }
 
+// TranslateTexts machine-translates public mod texts into lang (the UI language).
+func (a *App) TranslateTexts(texts []string, lang string) (*translate.Result, error) {
+	ctx, cancel := context.WithTimeout(a.ctx, 60*time.Second)
+	defer cancel()
+	res, err := a.translator().Translate(ctx, texts, lang)
+	if err != nil {
+		a.log.Warn("translate failed", "err", err)
+	}
+	return res, err
+}
+
+func (a *App) translator() *translate.Translator {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.tr == nil {
+		a.tr = translate.New()
+	}
+	return a.tr
+}

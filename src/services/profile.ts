@@ -4,6 +4,7 @@ import { setProfiles, useApp } from "@/stores/app";
 import { resolveMods } from "@/stores/mods";
 import { dialog, message } from "@/lib/rockoon-ui/feedback";
 import { openTokenDialog } from "@/services/token";
+import { startInstall } from "@/services/install";
 import { t } from "@/i18n";
 
 const active = () => {
@@ -81,7 +82,12 @@ export async function addMods(inputs: string[]): Promise<boolean> {
       message.success(
         res.depsAdded.length
           ? t("mods.addedWithDeps", { n: res.added.length, d: res.depsAdded.length })
-          : t("mods.added", { n: res.added.length })
+          : t("mods.added", { n: res.added.length }),
+        {
+          description: t("mods.addedHint"),
+          duration: 8000,
+          action: useApp.getState().installation ? { label: t("install.apply"), onClick: () => void startInstall() } : undefined
+        }
       );
     else if (res.skipped.length && !res.errors.length) message.info(t("mods.alreadyAdded"));
     if (res.errors.length) {

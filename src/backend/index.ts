@@ -3,7 +3,7 @@
  * from here, never from wailsjs directly.
  */
 import * as Go from "@/wailsjs/go/app/App";
-import type { app, drg, importer, installer, mods, profiles, steam, update } from "@/wailsjs/go/models";
+import type { app, drg, importer, installer, mods, netcheck, profiles, steam, translate, update } from "@/wailsjs/go/models";
 
 export type Bootstrap = app.Bootstrap;
 export type SettingsView = app.SettingsView;
@@ -37,6 +37,8 @@ export type Release = update.Release;
 export type LaunchStatus = steam.Status;
 export type SubscribedMod = app.SubscribedMod;
 export type ModDetail = app.ModDetail;
+export type NetResult = netcheck.Result;
+export type TranslateResult = translate.Result;
 
 export type ModMode = "integrate" | "direct";
 
@@ -62,6 +64,9 @@ export type LintDone = { report: Record<string, unknown>; missing: string[] | nu
 export const backend = {
   bootstrap: () => Go.GetBootstrap(),
   version: () => Go.GetVersion(),
+  networkCheck: () => Go.NetworkCheck(),
+  /** Machine-translate public mod texts into lang (Bing, falls back to Google). */
+  translate: (texts: string[], lang: string) => Go.TranslateTexts(texts, lang),
 
   // settings
   setGamePath: (p: string) => Go.SetGamePath(p),

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import {
   backend,
   type GameState,
+  type Release,
   type LaunchStatus,
   type Installation,
   type ProfilesData,
@@ -25,6 +26,8 @@ interface AppState {
   /** Result of the last token check (null = not checked yet). */
   token: TokenStatus | null;
   tokenChecking: boolean;
+  /** Last app update check (null = not checked). */
+  appUpdate: Release | null;
 }
 
 export const useApp = create<AppState>(() => ({
@@ -40,7 +43,8 @@ export const useApp = create<AppState>(() => ({
   game: null,
   launch: null,
   token: null,
-  tokenChecking: false
+  tokenChecking: false,
+  appUpdate: null
 }));
 
 export async function initApp() {

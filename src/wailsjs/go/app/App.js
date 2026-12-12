@@ -122,6 +122,10 @@ export function ModVersions(arg1) {
   return window['go']['app']['App']['ModVersions'](arg1);
 }
 
+export function NetworkCheck() {
+  return window['go']['app']['App']['NetworkCheck']();
+}
+
 export function OpenExternal(arg1) {
   return window['go']['app']['App']['OpenExternal'](arg1);
 }
@@ -188,6 +192,10 @@ export function StartTokenWatch() {
 
 export function StopTokenWatch() {
   return window['go']['app']['App']['StopTokenWatch']();
+}
+
+export function TranslateTexts(arg1, arg2) {
+  return window['go']['app']['App']['TranslateTexts'](arg1, arg2);
 }
 
 export function Uninstall() {

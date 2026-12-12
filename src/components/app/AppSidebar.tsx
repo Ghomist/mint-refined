@@ -20,7 +20,17 @@ type Icon = ComponentType<{ className?: string }>;
 
 /** 侧栏条目。页面链接、分组小标题、点一下执行的动作（开新窗口 / 外链） */
 export type SidebarEntry =
-  | { kind: "link"; label: string; to: string; icon: Icon; badge?: ReactNode }
+  | {
+      kind: "link";
+      label: string;
+      to: string;
+      icon: Icon;
+      badge?: ReactNode;
+      /** 图标右上角的提醒小红点（引导用户去看这一页）；false / 不传 = 没有 */
+      dot?: false | "primary" | "warning";
+      /** 小红点的 tooltip / 读屏说明 */
+      dotLabel?: string;
+    }
   | { kind: "section"; label: string }
   | {
       kind: "action";
@@ -50,6 +60,33 @@ export const sidebarItemClass = (active: boolean) =>
       ? "font-medium text-sidebar-accent-foreground"
       : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
   );
+
+/**
+ * 提醒小红点：带一圈脉冲，绝对定位在父元素（需 relative）的角上。
+ * 用来把「下一步该做的事」标出来，事情做完就消失。
+ */
+export function NoticeDot({
+  tone = "primary",
+  label,
+  className
+}: {
+  tone?: "primary" | "warning";
+  label?: string;
+  className?: string;
+}) {
+  const color = tone === "warning" ? "bg-warning" : "bg-primary";
+  return (
+    <span
+      role={label ? "status" : undefined}
+      aria-label={label}
+      title={label}
+      className={cn("pointer-events-none absolute flex size-2.5", className)}
+    >
+      <span className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-60", color)} />
+      <span className={cn("relative inline-flex size-2.5 rounded-full ring-2 ring-sidebar", color)} />
+    </span>
+  );
+}
 
 /** 收起时只剩图标，名字放进右侧 tooltip */
 export function SidebarTip({
@@ -172,7 +209,7 @@ export default function AppSidebar({
     >
       <nav
         ref={navRef}
-        className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto px-2 py-3 [scrollbar-width:thin]"
+        className="relative flex flex-1 flex-col gap-0.5 overflow-x-hidden overflow-y-auto px-2 py-3"
       >
         <ActiveIndicator
           navRef={navRef}
@@ -223,12 +260,15 @@ export default function AppSidebar({
                 aria-current={active ? "page" : undefined}
                 className={sidebarItemClass(active)}
               >
-                <Icon
-                  className={cn(
-                    "size-4 shrink-0 transition-colors duration-300",
-                    active && "text-sidebar-primary"
-                  )}
-                />
+                <span className="relative flex shrink-0">
+                  <Icon
+                    className={cn(
+                      "size-4 shrink-0 transition-colors duration-300",
+                      active && "text-sidebar-primary"
+                    )}
+                  />
+                  {entry.dot && <NoticeDot tone={entry.dot} label={entry.dotLabel} className="-top-1 -right-1" />}
+                </span>
                 <ItemLabel collapsed={collapsed}>{entry.label}</ItemLabel>
                 {entry.badge != null && entry.badge !== false && (
                   <span

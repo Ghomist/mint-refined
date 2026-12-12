@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Download,
   Gamepad2,
   HardDrive,
-  Info,
   KeyRound,
   Palette,
-  RefreshCw,
   Settings2
 } from "lucide-react";
 import ScrollPage from "@/components/app/ScrollPage";
@@ -20,12 +17,11 @@ import { useScrollSpy, scrollToSection } from "@/lib/rockoon-ui/scroll-spy";
 import { LANGS, useT } from "@/i18n";
 import { setPref, usePref, type LangPref } from "@/stores/pref";
 import { checkToken, refreshGame, setInstallation, useApp } from "@/stores/app";
-import { backend, errorText, type Release } from "@/backend";
+import { backend, errorText } from "@/backend";
 import { applyLaunchOption, chooseGameFolder } from "@/services/game";
 import { openTokenDialog } from "@/services/token";
 import { uninstallAll } from "@/services/install";
 import { openLegacyImport } from "@/components/mint/LegacyImportDialog";
-import { listen } from "@/platform/events";
 import { openUrl, revealPath } from "@/platform/shell";
 import { dialog, message } from "@/lib/rockoon-ui/feedback";
 import { formatBytes } from "@/lib/format";
@@ -38,8 +34,6 @@ export default function SettingsPage() {
     { id: "account", label: t("settings.account"), icon: KeyRound },
     { id: "appearance", label: t("settings.appearance"), icon: Palette },
     { id: "data", label: t("settings.data"), icon: HardDrive },
-    { id: "update", label: t("settings.update"), icon: RefreshCw },
-    { id: "about", label: t("settings.about"), icon: Info }
   ];
   const active = useScrollSpy(sections.map(s => s.id), scrollRef);
 
@@ -57,8 +51,6 @@ export default function SettingsPage() {
   const lang = usePref(s => s.lang);
 
   const [cache, setCache] = useState<{ bytes: number; dir: string } | null>(null);
-  const [release, setRelease] = useState<Release | null>(null);
-  const [checkingUpdate, setCheckingUpdate] = useState(false);
   useEffect(() => {
     void backend.cacheInfo().then(setCache);
   }, []);
@@ -76,33 +68,6 @@ export default function SettingsPage() {
     }
   };
 
-  const checkUpdate = async () => {
-    setCheckingUpdate(true);
-    try {
-      const r = await backend.checkAppUpdate();
-      setRelease(r);
-      if (!r.newer) message.success(t("update.latest"));
-    } catch (e) {
-      message.error(t("update.checkFailed"), { description: errorText(e) });
-    } finally {
-      setCheckingUpdate(false);
-    }
-  };
-
-  const applyUpdate = async () => {
-    const toast = message.loading(t("update.downloading", { p: 0 }));
-    const off = listen<{ bytes: number; size: number }>("update:progress", p =>
-      toast.update(t("update.downloading", { p: p.size ? Math.round((p.bytes / p.size) * 100) : 0 }))
-    );
-    try {
-      await backend.applyAppUpdate();
-    } catch (e) {
-      toast.destroy();
-      message.error(t("update.failed"), { description: errorText(e) });
-    } finally {
-      off();
-    }
-  };
 
   const tokenText = tokenChecking
     ? t("common.checking")
@@ -322,58 +287,6 @@ export default function SettingsPage() {
         />
       </FormSection>
 
-      <FormSection id="update" icon={RefreshCw} title={t("settings.update")}>
-        <SchemaForm
-          items={[
-            {
-              type: "switch",
-              label: t("settings.checkAppUpdates"),
-              field: field(!!settings?.checkAppUpdates, v => void saveSettings({ checkAppUpdates: v }))
-            },
-            {
-              type: "custom",
-              label: t("settings.currentVersion"),
-              render: () => (
-                <div className="flex items-center gap-2">
-                  <span className="flex-1 font-mono text-sm">
-                    v{version}
-                    {release?.newer && <span className="ml-2 text-primary">→ v{release.version}</span>}
-                  </span>
-                  {release?.newer ? (
-                    <Button size="sm" onClick={() => void applyUpdate()}>
-                      <Download />
-                      {t("update.install")}
-                    </Button>
-                  ) : (
-                    <Button size="sm" variant="outline" onClick={() => void checkUpdate()} disabled={checkingUpdate}>
-                      {t("update.check")}
-                    </Button>
-                  )}
-                </div>
-              )
-            }
-          ]}
-        />
-      </FormSection>
-
-      <FormSection id="about" icon={Info} title={t("settings.about")} description={t("settings.aboutDesc")}>
-        <SchemaForm
-          items={[
-            {
-              type: "button",
-              label: "mint-refined",
-              text: "GitHub",
-              onClick: () => void openUrl("https://github.com/Ghomist/mint-refined")
-            },
-            {
-              type: "button",
-              label: t("settings.upstream"),
-              text: "trumank/mint",
-              onClick: () => void openUrl("https://github.com/trumank/mint")
-            }
-          ]}
-        />
-      </FormSection>
       <div className="h-[40vh]" />
     </ScrollPage>
   );

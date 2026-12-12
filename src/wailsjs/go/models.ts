@@ -716,6 +716,37 @@ export namespace mods {
 
 }
 
+export namespace netcheck {
+	
+	export class Result {
+	    id: string;
+	    group: string;
+	    host: string;
+	    ok: boolean;
+	    status: number;
+	    latencyMs: number;
+	    stage: string;
+	    error: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Result(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.group = source["group"];
+	        this.host = source["host"];
+	        this.ok = source["ok"];
+	        this.status = source["status"];
+	        this.latencyMs = source["latencyMs"];
+	        this.stage = source["stage"];
+	        this.error = source["error"];
+	    }
+	}
+
+}
+
 export namespace paths {
 	
 	export class Dirs {
@@ -886,6 +917,27 @@ export namespace steam {
 		    }
 		    return a;
 		}
+	}
+
+}
+
+export namespace translate {
+	
+	export class Result {
+	    texts: string[];
+	    provider: string;
+	    detected: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Result(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.texts = source["texts"];
+	        this.provider = source["provider"];
+	        this.detected = source["detected"];
+	    }
 	}
 
 }

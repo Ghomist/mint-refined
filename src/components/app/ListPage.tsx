@@ -24,6 +24,7 @@ export default function ListPage({
   onScroll,
   layout = "list",
   footer,
+  banner,
   children
 }: {
   icon?: ComponentType<{ className?: string }>;
@@ -39,12 +40,15 @@ export default function ListPage({
   layout?: "list" | "grid";
   /** 列表 / 网格之后的内容（比如「加载更多」） */
   footer?: ReactNode;
+  /** 页头下面、列表上面的一条提示（不随列表滚动） */
+  banner?: ReactNode;
   children?: ReactNode;
 }) {
   const showEmpty = !loading && empty != null && empty !== false;
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <PageHeader icon={icon} title={title} subtitle={subtitle} actions={actions} />
+      {banner}
       {/* bg-background/70：背景动效隐约透出来，但不影响阅读 */}
       <div
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/70"

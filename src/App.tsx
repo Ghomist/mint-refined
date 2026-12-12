@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Boxes, Compass, Home, KeyRound, ScanSearch, Settings } from "lucide-react";
+import { Boxes, Download, Home, Info, KeyRound, LifeBuoy, ScanSearch, Settings, Wifi } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppToaster from "@/components/app/AppToaster";
 import GlobalDialogHost from "@/components/app/GlobalDialogHost";
@@ -25,6 +25,7 @@ import { initApp, useApp } from "@/stores/app";
 import { useInstall } from "@/stores/install";
 import { setPref, usePref } from "@/stores/pref";
 import { initEvents } from "@/services/events";
+import { runNetworkCheck, useVerdict } from "@/stores/network";
 import { addMods } from "@/services/profile";
 import { openTokenDialog } from "@/services/token";
 import { onFileDrop } from "@/platform/window";
@@ -38,6 +39,9 @@ const ModsPage = page(() => import("@/views/ModsPage"));
 const BrowsePage = page(() => import("@/views/BrowsePage"));
 const LintPage = page(() => import("@/views/LintPage"));
 const SettingsPage = page(() => import("@/views/SettingsPage"));
+const HelpPage = page(() => import("@/views/HelpPage"));
+const NetworkPage = page(() => import("@/views/NetworkPage"));
+const AboutPage = page(() => import("@/views/AboutPage"));
 
 export default function App() {
   const theme = usePref(s => s.theme);
@@ -91,6 +95,19 @@ function MainLayout() {
   const tokenMissing = useApp(s => s.token?.problem === "missing");
   const dirty = useApp(s => !!s.game?.dirty && !!s.game.installation);
   const running = useInstall(s => s.running);
+  // Guide dots: point at the page where the next thing to do lives.
+  const setupPending = useApp(
+    s =>
+      !s.installation ||
+      (!!s.token && !s.token.valid && !s.tokenChecking) ||
+      (s.installation.kind === "steam" && !!s.launch?.supported && !s.launch.configured)
+  );
+  const updateReady = useApp(s => !!s.appUpdate?.newer);
+  const helpUnseen = usePref(s => !s.seen.includes("help"));
+  const modioNet = useVerdict("modio");
+
+  // Quiet network check on start (feeds the Overview card and the sidebar dot).
+  useEffect(() => void runNetworkCheck(), []);
 
   useEffect(() => {
     const last = usePref.getState().route;
@@ -114,20 +131,43 @@ function MainLayout() {
     backend
       .checkAppUpdate()
       .then(r => {
+        useApp.setState({ appUpdate: r });
         if (r.newer)
-          message.info(tt("update.available", { v: r.version }), { description: tt("update.whereToInstall") });
+          message.info(tt("update.available", { v: r.version }), {
+            description: tt("update.whereToInstall"),
+            duration: 10000,
+            action: { label: tt("update.view"), onClick: () => navigate("/about") }
+          });
       })
       .catch(() => undefined);
   }, [navigate]);
 
   const entries: SidebarEntry[] = [
-    { kind: "link", label: t("nav.home"), to: "/home", icon: Home },
+    { kind: "link", label: t("nav.home"), to: "/home", icon: Home, dot: setupPending && "warning", dotLabel: t("guide.setup") },
     { kind: "section", label: t("nav.sectionMods") },
-    { kind: "link", label: t("nav.mods"), to: "/mods", icon: Boxes, badge: modCount || undefined },
-    { kind: "link", label: t("nav.browse"), to: "/browse", icon: Compass },
+    {
+      kind: "link",
+      label: t("nav.mods"),
+      to: "/mods",
+      icon: Boxes,
+      badge: modCount || undefined,
+      dot: dirty && modCount > 0 && !running && "warning",
+      dotLabel: t("guide.apply")
+    },
+    { kind: "link", label: t("nav.browse"), to: "/browse", icon: Download },
     { kind: "link", label: t("nav.lint"), to: "/lint", icon: ScanSearch },
     { kind: "section", label: t("nav.sectionApp") },
-    { kind: "link", label: t("nav.settings"), to: "/settings", icon: Settings }
+    { kind: "link", label: t("nav.settings"), to: "/settings", icon: Settings },
+    {
+      kind: "link",
+      label: t("nav.network"),
+      to: "/network",
+      icon: Wifi,
+      dot: (modioNet === "down" || modioNet === "partial") && "warning",
+      dotLabel: t("guide.network")
+    },
+    { kind: "link", label: t("nav.help"), to: "/help", icon: LifeBuoy, dot: helpUnseen && "primary", dotLabel: t("guide.help") },
+    { kind: "link", label: t("nav.about"), to: "/about", icon: Info, dot: updateReady && "primary", dotLabel: t("guide.update") }
   ];
 
   const status = running ? t("status.installing") : dirty ? t("status.dirty") : t("status.ready");
@@ -176,6 +216,9 @@ function MainLayout() {
               <Route path="/browse" element={<BrowsePage />} />
               <Route path="/lint" element={<LintPage />} />
               <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/help" element={<HelpPage />} />
+              <Route path="/network" element={<NetworkPage />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
           </AnimatedRoutes>

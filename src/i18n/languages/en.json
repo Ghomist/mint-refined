@@ -17,13 +17,16 @@
   "nav": {
     "home": "Overview",
     "mods": "Mods",
-    "browse": "Browse mod.io",
+    "browse": "Download",
     "lint": "Checks",
     "settings": "Settings",
     "sectionMods": "Mods",
     "sectionApp": "App",
     "expand": "Expand sidebar",
-    "collapse": "Collapse sidebar"
+    "collapse": "Collapse sidebar",
+    "help": "Help",
+    "network": "Network",
+    "about": "About"
   },
   "status": {
     "ready": "Ready",
@@ -67,11 +70,16 @@
     "heroNoGame": "Deep Rock Galactic not found",
     "heroRunning": "Applying to the game…",
     "heroEmpty": "No mods yet",
-    "heroEmptyHint": "Browse mod.io, import subscriptions, or drop .pak / .zip files here",
+    "heroEmptyHint": "Pick mods on the Download page, import subscriptions, or drop .pak / .zip files here",
     "heroDirty": "Changes not applied to the game yet",
     "heroReady": "All set, ready to play",
     "reapply": "Re-apply",
-    "statEnabled": "{n} enabled"
+    "statEnabled": "{n} enabled",
+    "netLabel": "mod.io connection",
+    "net": {
+      "partial": "Partly unavailable",
+      "down": "Unreachable"
+    }
   },
   "game": {
     "detect": "Detect",
@@ -155,7 +163,9 @@
     "filterByTag": "Filter by mod.io tag",
     "clearFilter": "Clear filter",
     "addLocal": "Add local files",
-    "localUpdated": "Source file changed since last apply"
+    "localUpdated": "Source file changed since last apply",
+    "applyHint": "These changes are not in the game yet. Click \"Apply to game\" and they take effect the next time you launch.",
+    "addedHint": "Click \"Apply to game\" to put the mods into the game."
   },
   "mode": {
     "title": "Install mode",
@@ -226,7 +236,7 @@
     "add": "Add",
     "added": "Added",
     "failed": "Search failed",
-    "needToken": "Connect your mod.io account to browse",
+    "needToken": "Connect your mod.io account to download mods from mod.io",
     "loadMore": "Load more",
     "sort": {
       "popular": "Trending",
@@ -323,8 +333,6 @@
     "update": "Updates",
     "checkAppUpdates": "Check for new versions on start",
     "currentVersion": "Current version",
-    "about": "About",
-    "aboutDesc": "mint-refined uses the mod integration kernel of trumank/mint; the UI and the mod.io layer are rewritten.",
     "upstream": "Upstream project"
   },
   "update": {
@@ -332,7 +340,7 @@
     "latest": "You are on the latest version",
     "checkFailed": "Update check failed",
     "available": "mint-refined {v} is available",
-    "whereToInstall": "Install it from Settings → Updates",
+    "whereToInstall": "Update from the About page",
     "view": "View",
     "install": "Download and restart",
     "downloading": "Downloading update {p}%",
@@ -387,6 +395,142 @@
     "pure": "Asset replacement only, can be installed directly",
     "needsIntegration": "Needs integration (hooks blueprints)",
     "files": "Files",
-    "deps": "Dependencies"
+    "deps": "Dependencies",
+    "translate": "Translate",
+    "translating": "Translating…",
+    "showOriginal": "Show original",
+    "translatedBy": "Machine-translated by {p}. May be inaccurate",
+    "translateFailed": "Translation failed",
+    "sameLang": "This text is already in your language",
+    "changelog": "Changelog",
+    "version": "Version",
+    "released": "Released",
+    "gameVersions": "Game versions",
+    "tags": "Tags"
+  },
+  "guide": {
+    "setup": "Some setup steps are not done yet",
+    "apply": "Changes not applied to the game yet",
+    "update": "A new version is available",
+    "help": "New here? Read the help",
+    "new": "New",
+    "next": "Next",
+    "network": "Trouble reaching mod.io"
+  },
+  "help": {
+    "title": "Help",
+    "subtitle": "How to use mint-refined, how it works, and FAQ",
+    "newHere": "Not sure where to start?",
+    "start": {
+      "title": "Getting started",
+      "desc": "First time here? Follow these steps",
+      "body": "1. **Find the game**: the Steam version of Deep Rock Galactic is detected automatically. If it isn't found, choose the game folder on Overview or in Settings → Game (Xbox / Microsoft Store versions work too).\n2. **Connect mod.io**: click \"Get a token\", log in to mod.io in the window that opens (Steam login works), and a read-only token is created and saved for you.\n3. **Set the launch option** (Steam only): click \"Set it for me\" to add `-disablemodding` to the game.\n4. **Add mods**: import your mod.io subscriptions, pick mods on the \"Download\" page, or drop `.pak` / `.zip` files onto the window.\n5. **Apply to game**: on the Mods page, click \"Apply to game\" at the top right and wait for it to finish.\n6. **Launch**: click \"Launch game\", or start the game from Steam as usual.\n\nThe small dots on the sidebar icons point to where your next step is. They disappear once it's done."
+    },
+    "install": {
+      "title": "Installing mods",
+      "desc": "Adding a mod to the list doesn't install it. Always finish with \"Apply to game\"",
+      "body": "Installing takes two steps: **add** mods to your list (this only records and prepares them), then **apply to game** (this is what actually changes the game files). Mods that are added but not applied won't show up in the game.\n\n**Ways to add mods**\n\n- Import mod.io subscriptions: once mod.io is connected, click the bookmark icon on the Mods page and pick the mods to import.\n- Download page: search and preview mods from mod.io, then click \"Add\".\n- Paste links: on the Mods page click \"Add mods\" and enter one mod.io link or download link per line.\n- Local files: drop `.pak` / `.zip` files onto the window, or choose local files on the Mods page.\n\n**Apply to game**\n\n- Arrange the order and toggles on the Mods page, then click \"Apply to game\" at the top right. A yellow notice above the list means some changes are not in the game yet.\n- Mods higher in the list take priority. Use the Checks page to look for file conflicts.\n- Apply again every time you add, remove, reorder or toggle mods.\n\n**Two install modes**\n\n- Integrate (default, recommended): like the original mint, all mods are merged into one `mods_P.pak` and a hook is installed. Works with every mod.\n- Direct: only for asset-only mods (voice packs, textures). The mod goes into the game as its own `_P.pak`. The app checks the mod's contents and warns you if it isn't suitable.\n\n**Updating and removing**\n\n- The refresh button on the Mods page checks mod.io for new versions. With Settings → \"Update mods on apply\" on, mods that aren't pinned to a version are updated every time you apply.\n- To get back to the vanilla game, click \"Uninstall mods\" on Overview or in Settings → Game. Your mod list and download cache are kept, so you can apply again at any time."
+    },
+    "profiles": {
+      "title": "Profiles",
+      "desc": "Keep different sets of mods for different ways to play, and switch with one click",
+      "body": "A profile is a separate mod list. For example, keep one for solo fun (gameplay mods) and one for public lobbies (only cosmetic and UI mods), and switch depending on how you want to play.\n\n**Each profile has its own**\n\n- mods, load order, and which mods are enabled;\n- \"Required\" marks, install mode (integrate / direct) and pinned versions.\n\nDownloaded mod files are shared by all profiles, so each mod is downloaded only once. Deleting a profile never deletes downloaded files.\n\n**Managing profiles**\n\nClick the profile name at the top right of the window (`default` at first) to:\n\n- switch to another profile;\n- create an empty profile, or copy the current one and change it;\n- rename or delete the current profile.\n\n**Apply again after switching**\n\nThe game can only have one set of mods installed at a time. Switching only changes the list; the game keeps the set you applied last. When the yellow notice appears on the Mods page, click \"Apply to game\" to install the new profile.\n\n**Sharing with friends**\n\nChoose \"Copy mod links (share)\" in the profile menu. The enabled mod.io and link mods in the current profile are copied to the clipboard, pinned versions included (local files are left out). Your friend pastes them into \"Add mods\" on the Mods page to get the same mods. Using the same list in multiplayer avoids missing mods and version mismatches."
+    },
+    "how": {
+      "title": "How it works",
+      "desc": "What mint-refined changes in your game",
+      "body": "Deep Rock Galactic runs on Unreal Engine 4. Its assets live in `.pak` files under `FSD/Content/Paks`. On startup the game loads every pak in that folder, and patch paks whose names end in `_P` can override or add assets. A mod is essentially a set of such assets.\n\n**What happens when you click \"Apply to game\"**\n\n1. Download: mods are downloaded from mod.io or the link you gave and stored in a local cache. Each version is downloaded only once.\n2. Integrate: the built-in Rust kernel (from trumank/mint) reads every mod and merges them, in list order, into one `mods_P.pak`. Init blueprints shipped by mods (`InitSpacerig` / `InitCave`) are registered so the game loads them in the space rig and in caves.\n3. Hook: a proxy DLL is placed in the game's `Binaries` folder (`x3daudio1_7.dll` for Steam, `d3d9.dll` for Xbox). The game loads it on startup, and it makes the integrated mods work in game, e.g. the in-game mod list and server filters.\n4. Direct: mods set to direct install are placed in `Paks` as separate paks whose names start with `zzmr_`.\n\n**Why -disablemodding**\n\nThe game has its own mod.io integration that downloads and loads the mods you subscribed to on mod.io. Running it alongside mint-refined loads mods twice and causes conflicts. `-disablemodding` turns the built-in mod support off so mint-refined manages everything.\n\n**What is left alone**\n\n- The game's main pak is never modified. You can remove all mods with one click and get the vanilla game back.\n- Your mod.io token stays on this computer and is only used for reading. It never subscribes, rates or changes anything for you.\n- `localconfig.vdf` is backed up before the Steam launch option is changed."
+    },
+    "faq": {
+      "title": "FAQ",
+      "notWorking": {
+        "q": "Mods don't show up or don't work in game?",
+        "a": "- Make sure you clicked \"Apply to game\" and there's no yellow \"not applied\" notice on the Mods page.\n- On Steam, make sure the `-disablemodding` launch option is set (Overview can set it for you).\n- Make sure the mod is enabled, and look for conflicts on the Checks page.\n- Antivirus software may block or delete the hook DLL. If needed, add the game folder to its allow list and apply again."
+      },
+      "gameUpdate": {
+        "q": "Mods broke or the game crashes after a game update?",
+        "a": "Game updates can replace game files. Applying again usually fixes it. If a mod hasn't been updated for the new game version yet, disable it for now. If that doesn't help, uninstall mods first and check that the vanilla game starts."
+      },
+      "multiplayer": {
+        "q": "Anything to know about multiplayer?",
+        "a": "DRG mods on mod.io come in three categories, shown in your mod list:\n\n- **Verified**: cosmetic or UI mods that don't change gameplay.\n- **Approved**: mods that change gameplay. Your lobby is marked as modded.\n- **Sandbox**: bigger changes. The game switches to a separate sandbox save, so your normal progress is not affected.\n\nMarking a mod as \"Required\" in its menu asks players who join you to install it too."
+      },
+      "token": {
+        "q": "Token expired or invalid?",
+        "a": "mod.io tokens expire after a while and can be revoked on the mod.io website. Go to Settings → mod.io account and click \"Replace token\" to get a new one. Your mods are not affected."
+      },
+      "slow": {
+        "q": "Mod downloads are slow or fail?",
+        "a": "Open the Network page to see whether mod.io can be reached. Mod files come from mod.io's CDN, which can be slow in some regions. If a download fails, just apply again: mods that already finished downloading are taken from the cache."
+      },
+      "remove": {
+        "q": "How do I uninstall completely?",
+        "a": "1. Click \"Uninstall mods\" on Overview to get the vanilla game back.\n2. If you set `-disablemodding`, remove it in Steam under the game's Properties → Launch options so the built-in mod support works again.\n3. Delete `mint-refined.exe` and the `%APPDATA%\\mint-refined` and `%LOCALAPPDATA%\\mint-refined` folders (Settings → Data can open them)."
+      }
+    },
+    "more": "Didn't find an answer?"
+  },
+  "net": {
+    "intro": "Only checks whether each host can be reached. Your token is never sent. Any response from the server counts as reachable.",
+    "running": "Checking…",
+    "rerun": "Check again",
+    "proxyNote": "Note: mint-refined doesn't use the Windows system proxy yet. If you use a proxy tool, turn on its TUN (virtual adapter) mode, or set the HTTPS_PROXY environment variable and restart the app.",
+    "modio": {
+      "name": "mod.io",
+      "role": "Where mods come from. Used for browsing and searching mods, importing subscriptions, downloading mods, checking mod updates and getting a token.",
+      "impact": {
+        "down": "Some or all mod.io services can't be reached, so browsing, downloading or updating mods may fail. Mods you already downloaded can still be applied.",
+        "slow": "The connection is slow, so large mods may take a while to download."
+      }
+    },
+    "github": {
+      "name": "GitHub",
+      "role": "Only used to update mint-refined itself: checking for and downloading new versions. Not used for mods.",
+      "impact": {
+        "down": "mint-refined can't check for or download new versions by itself. Mods are not affected at all.",
+        "slow": "The connection is slow, so app updates may take a while."
+      }
+    },
+    "verdict": {
+      "ok": "OK",
+      "slow": "Slow",
+      "partial": "Partly unavailable",
+      "down": "Unreachable"
+    },
+    "target": {
+      "modioApi": "API",
+      "modioCdn": "Mod downloads",
+      "modioImages": "Images",
+      "githubApi": "Version check",
+      "githubRelease": "Releases",
+      "githubAssets": "App download"
+    },
+    "stage": {
+      "dns": "DNS failed",
+      "connect": "Can't connect",
+      "tls": "TLS handshake failed",
+      "timeout": "Timed out",
+      "other": "Request failed"
+    }
+  },
+  "network": {
+    "subtitle": "Can this computer reach mod.io and GitHub",
+    "title": "Connectivity",
+    "desc": "What each site is used for in mint-refined, and whether it can be reached right now"
+  },
+  "about": {
+    "repo": "Project page",
+    "repoTip": "Source code, releases and changelog",
+    "issues": "Report a problem",
+    "upstreamTip": "The integration kernel and hook come from mint. Thanks to trumank and all contributors",
+    "license": "License",
+    "licenseTip": "MIT: free to use, modify and distribute as long as the copyright notice is kept. © 2023 Truman Kilen, © 2026 Ghomist",
+    "disclaimer": "mint-refined is not affiliated with Ghost Ship Games or mod.io. Deep Rock Galactic is a trademark of Ghost Ship Games. If you suspect a mod is causing a problem, uninstall mods first and check whether the vanilla game works.",
+    "issuesTip": "Open an issue on GitHub for bugs or ideas. Attaching the log file (Settings → Data → Log file) helps a lot",
+    "tagline": "Deep Rock Galactic mod manager, rewritten around the integration kernel of trumank/mint",
+    "updateDesc": "New versions are downloaded from GitHub, then the app replaces itself and restarts",
+    "releaseNotes": "Release notes",
+    "project": "Open source",
+    "projectDesc": "Source code, issue tracker and license"
   }
 }
