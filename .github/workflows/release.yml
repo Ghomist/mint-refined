@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Setup Rust nightly
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core -> target
+
+      - name: Install Wails CLI
+        shell: pwsh
+        run: |
+          $wailsVer = go list -m -f '{{.Version}}' github.com/wailsapp/wails/v2
+          Write-Host "Installing wails CLI $wailsVer"
+          go install "github.com/wailsapp/wails/v2/cmd/wails@$wailsVer"
+          $goBin = Join-Path (go env GOPATH) "bin"
+          Add-Content -Path $env:GITHUB_PATH -Value $goBin
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        shell: pwsh
+        run: |
+          go test ./internal/...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm typecheck
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location core
+          cargo test --no-default-features
+          $code = $LASTEXITCODE
+          Pop-Location
+          if ($code -ne 0) { exit $code }
+
+      - name: Build mint-refined.exe
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+        run: pnpm release:build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mint-refined-windows-amd64
+          path: build/bin/mint-refined.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $ver = $env:TAG -replace '^v', ''
+          $notesFile = "release-notes.md"
+          $hasNotes = $false
+
+          if (Test-Path "CHANGELOG.md") {
+            $lines = Get-Content "CHANGELOG.md"
+            $capture = $false
+            $buf = [System.Collections.Generic.List[string]]::new()
+            foreach ($line in $lines) {
+              if ($line -match "^##\s+$([regex]::Escape($ver))(\s|$)") {
+                $capture = $true
+                continue
+              }
+              if ($capture -and $line -match "^##\s+") {
+                break
+              }
+              if ($capture) {
+                $buf.Add($line)
+              }
+            }
+            $body = ($buf -join "`n").Trim()
+            if ($body) {
+              Set-Content -Path $notesFile -Value $body -Encoding utf8NoBOM
+              $hasNotes = $true
+            }
+          }
+
+          gh release view $env:TAG 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG "build/bin/mint-refined.exe" --clobber
+            if ($hasNotes) {
+              gh release edit $env:TAG --notes-file $notesFile
+            }
+          } else {
+            $ghArgs = @(
+              "release", "create", $env:TAG,
+              "build/bin/mint-refined.exe",
+              "--title", "mint-refined $($env:TAG)"
+            )
+            if ($ver -like "*-*") {
+              $ghArgs += "--prerelease"
+            }
+            if ($hasNotes) {
+              $ghArgs += @("--notes-file", $notesFile)
+            } else {
+              $ghArgs += "--generate-notes"
+            }
+            & gh @ghArgs
+          }

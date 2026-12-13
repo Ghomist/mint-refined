@@ -15,8 +15,9 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: root, stdio: "inherit", shell: process.platform === "win32", ...opts });
 
-const { version } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) throw new Error(`bad version in package.json: ${version}`);
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const version = (process.env.RELEASE_VERSION || pkg.version).replace(/^v/, "");
+if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version)) throw new Error(`bad version: ${version}`);
 
 const wailsJson = path.join(root, "wails.json");
 const w = JSON.parse(fs.readFileSync(wailsJson, "utf8"));
