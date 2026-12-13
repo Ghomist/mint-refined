@@ -20,6 +20,8 @@ type Settings struct {
 	CheckAppUpdates bool `json:"checkAppUpdates"`
 	// AutoUpdateMods: refresh mod.io metadata before installing.
 	AutoUpdateMods bool `json:"autoUpdateMods"`
+	// ModdedTag: prepend "[MODDED] " to hosted lobby names (default true).
+	ModdedTag bool `json:"moddedTag"`
 	// DisabledLints lists lint ids the user turned off.
 	DisabledLints []string `json:"disabledLints"`
 	// ImportedLegacy is set after a successful import from upstream mint.
@@ -27,7 +29,7 @@ type Settings struct {
 }
 
 func defaults() Settings {
-	return Settings{Language: "auto", CheckAppUpdates: true, AutoUpdateMods: true}
+	return Settings{Language: "auto", CheckAppUpdates: true, AutoUpdateMods: true, ModdedTag: true}
 }
 
 // Store guards a Settings value and its file.

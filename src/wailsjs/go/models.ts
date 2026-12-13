@@ -61,6 +61,7 @@ export namespace app {
 	    language: string;
 	    checkAppUpdates: boolean;
 	    autoUpdateMods: boolean;
+	    moddedTag: boolean;
 	    disabledLints: string[];
 	    importedLegacy: boolean;
 	
@@ -76,6 +77,7 @@ export namespace app {
 	        this.language = source["language"];
 	        this.checkAppUpdates = source["checkAppUpdates"];
 	        this.autoUpdateMods = source["autoUpdateMods"];
+	        this.moddedTag = source["moddedTag"];
 	        this.disabledLints = source["disabledLints"];
 	        this.importedLegacy = source["importedLegacy"];
 	    }
@@ -460,6 +462,7 @@ export namespace app {
 	    language?: string;
 	    checkAppUpdates?: boolean;
 	    autoUpdateMods?: boolean;
+	    moddedTag?: boolean;
 	    disabledLints?: string[];
 	
 	    static createFrom(source: any = {}) {
@@ -471,6 +474,7 @@ export namespace app {
 	        this.language = source["language"];
 	        this.checkAppUpdates = source["checkAppUpdates"];
 	        this.autoUpdateMods = source["autoUpdateMods"];
+	        this.moddedTag = source["moddedTag"];
 	        this.disabledLints = source["disabledLints"];
 	    }
 	}

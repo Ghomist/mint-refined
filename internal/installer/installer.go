@@ -91,8 +91,9 @@ func (in *Installer) LoadState() *State {
 	return &s
 }
 
-// Fingerprint identifies an installed configuration (order, modes, versions matter).
-func Fingerprint(entries []profiles.ModEntry, resolved []*mods.Resolved) string {
+// Fingerprint identifies an installed configuration (order, modes, versions and
+// integration options matter).
+func Fingerprint(entries []profiles.ModEntry, resolved []*mods.Resolved, moddedTag bool) string {
 	h := sha1.New()
 	for i, e := range entries {
 		fmt.Fprintf(h, "%s|%s|%v|", e.URL, e.Mode, e.Required)
@@ -101,11 +102,14 @@ func Fingerprint(entries []profiles.ModEntry, resolved []*mods.Resolved) string 
 		}
 		h.Write([]byte{'\n'})
 	}
+	if !moddedTag {
+		h.Write([]byte("notag\n"))
+	}
 	return hex.EncodeToString(h.Sum(nil))
 }
 
 // Install applies the enabled mods of profile p to the game.
-func (in *Installer) Install(ctx context.Context, inst *drg.Installation, p profiles.Profile, checkUpdates bool, emit func(Progress)) (*State, error) {
+func (in *Installer) Install(ctx context.Context, inst *drg.Installation, p profiles.Profile, checkUpdates, moddedTag bool, emit func(Progress)) (*State, error) {
 	if inst == nil || !inst.Valid() {
 		return nil, errors.New("game installation not found; set the game path in Settings")
 	}
@@ -172,7 +176,7 @@ func (in *Installer) Install(ctx context.Context, inst *drg.Installation, p prof
 	// 4. integrate
 	total := len(integrate)
 	emit(Progress{Stage: "integrate", Total: total, Ratio: 0.8})
-	_, err := in.Kernel.Integrate(ctx, inst.MainPak(), integrate, func(ev kernel.Event) {
+	_, err := in.Kernel.Integrate(ctx, inst.MainPak(), integrate, moddedTag, func(ev kernel.Event) {
 		if ev.Type != "progress" {
 			return
 		}
@@ -194,7 +198,7 @@ func (in *Installer) Install(ctx context.Context, inst *drg.Installation, p prof
 
 	st := &State{
 		Profile:     p.Name,
-		Fingerprint: Fingerprint(entries, resolved),
+		Fingerprint: Fingerprint(entries, resolved, moddedTag),
 		InstalledAt: time.Now().Unix(),
 		GameRoot:    inst.Root,
 		Integrated:  total,

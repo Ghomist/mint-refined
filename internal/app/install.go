@@ -43,7 +43,7 @@ func (a *App) GetGameState() GameState {
 	}
 	ctx, cancel := context.WithTimeout(a.ctx, 10*time.Second)
 	defer cancel()
-	fp := installer.Fingerprint(entries, a.mods.ResolveAll(ctx, urls, false))
+	fp := installer.Fingerprint(entries, a.mods.ResolveAll(ctx, urls, false), a.settings.Get().ModdedTag)
 	if len(entries) == 0 && gs.Last == nil {
 		// Nothing enabled and never installed: only dirty if leftovers of ours are in the game.
 		gs.Dirty = gs.Status.ModsPak || gs.Status.Hook || len(gs.Status.DirectPaks) > 0
@@ -62,11 +62,13 @@ func (a *App) Install() error {
 	}
 	inst := a.installation()
 	p := a.profiles.ActiveProfile()
-	check := a.settings.Get().AutoUpdateMods && a.settings.Get().ModioToken != ""
+	s := a.settings.Get()
+	check := s.AutoUpdateMods && s.ModioToken != ""
+	moddedTag := s.ModdedTag
 	go func() {
 		defer done()
 		start := time.Now()
-		st, err := a.inst.Install(ctx, inst, p, check, func(pr installer.Progress) { a.emit("install:progress", pr) })
+		st, err := a.inst.Install(ctx, inst, p, check, moddedTag, func(pr installer.Progress) { a.emit("install:progress", pr) })
 		if err != nil {
 			a.recordError("install", err)
 			a.emit("install:error", toFailure(err))

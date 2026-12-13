@@ -104,6 +104,7 @@ type SettingsView struct {
 	Language        string   `json:"language"`
 	CheckAppUpdates bool     `json:"checkAppUpdates"`
 	AutoUpdateMods  bool     `json:"autoUpdateMods"`
+	ModdedTag       bool     `json:"moddedTag"`
 	DisabledLints   []string `json:"disabledLints"`
 	ImportedLegacy  bool     `json:"importedLegacy"`
 }
@@ -111,7 +112,7 @@ type SettingsView struct {
 func view(s settings.Settings) SettingsView {
 	return SettingsView{
 		GamePak: s.GamePak, HasToken: s.ModioToken != "", ModioUser: s.ModioUser, Language: s.Language,
-		CheckAppUpdates: s.CheckAppUpdates, AutoUpdateMods: s.AutoUpdateMods,
+		CheckAppUpdates: s.CheckAppUpdates, AutoUpdateMods: s.AutoUpdateMods, ModdedTag: s.ModdedTag,
 		DisabledLints: s.DisabledLints, ImportedLegacy: s.ImportedLegacy,
 	}
 }
@@ -180,6 +181,7 @@ type SettingsPatch struct {
 	Language        *string   `json:"language,omitempty"`
 	CheckAppUpdates *bool     `json:"checkAppUpdates,omitempty"`
 	AutoUpdateMods  *bool     `json:"autoUpdateMods,omitempty"`
+	ModdedTag       *bool     `json:"moddedTag,omitempty"`
 	DisabledLints   *[]string `json:"disabledLints,omitempty"`
 }
 
@@ -193,6 +195,9 @@ func (a *App) UpdateSettings(p SettingsPatch) (SettingsView, error) {
 		}
 		if p.AutoUpdateMods != nil {
 			s.AutoUpdateMods = *p.AutoUpdateMods
+		}
+		if p.ModdedTag != nil {
+			s.ModdedTag = *p.ModdedTag
 		}
 		if p.DisabledLints != nil {
 			s.DisabledLints = *p.DisabledLints

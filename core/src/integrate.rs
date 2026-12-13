@@ -34,7 +34,7 @@ use unreal_asset::{
         EExprToken, ExByteConst, ExCallMath, ExLet, ExLetObj, ExLocalVariable, ExRotationConst,
         ExSelf, ExSoftObjectConst, ExStringConst, ExVectorConst, FieldPath, KismetPropertyPointer,
     },
-    kismet::{ExFalse, KismetExpression},
+    kismet::{ExFalse, ExTrue, KismetExpression},
     types::PackageIndex,
     types::vector::Vector,
 };
@@ -215,6 +215,7 @@ impl IntegrationError {
 pub fn integrate<P: AsRef<Path>>(
     path_pak: P,
     mods: Vec<ModInput>,
+    config: MetaConfig,
 ) -> Result<(), IntegrationError> {
     let Ok(installation) = DRGInstallation::from_pak_path(&path_pak) else {
         return Err(IntegrationError::DrgInstallationNotFound {
@@ -307,11 +308,7 @@ pub fn integrate<P: AsRef<Path>>(
             .binaries_directory()
             .join(installation.installation_type.hook_dll_name());
         let hook_dll = include_bytes!(env!("CARGO_CDYLIB_FILE_HOOK_hook"));
-        if path_hook_dll
-            .metadata()
-            .map(|m| m.len() != hook_dll.len() as u64)
-            .unwrap_or(true)
-        {
+        if fs::read(&path_hook_dll).ok().as_deref() != Some(hook_dll.as_slice()) {
             fs::write(&path_hook_dll, hook_dll)?;
         }
     }
@@ -478,12 +475,26 @@ pub fn integrate<P: AsRef<Path>>(
     let mut int_files = HashMap::new();
     collect_dir_files(&INTEGRATION_DIR, &mut int_files);
 
+    let mi_spawn_mods_path = "FSD/Content/_AssemblyStorm/ModIntegration/MI_SpawnMods";
+    let mi_spawn_mods_uasset = format!("{mi_spawn_mods_path}.uasset");
+    let mi_spawn_mods_uexp = format!("{mi_spawn_mods_path}.uexp");
+
+    if !config.modded_tag {
+        let uasset = int_files.remove(&mi_spawn_mods_uasset).unwrap();
+        let uexp = int_files.remove(&mi_spawn_mods_uexp).unwrap();
+        let mut asset = AssetBuilder::new(Cursor::new(uasset), EngineVersion::VER_UE4_27)
+            .bulk(Cursor::new(uexp))
+            .build()?;
+        patch_mi_spawn_mods_keep_session(&mut asset)?;
+        bundle.write_asset(asset, mi_spawn_mods_path)?;
+    }
+
     for (path, data) in &int_files {
         bundle.write_file(data, path)?;
     }
 
     progress::step("finalize", 1, 1, None);
-    bundle.write_meta(MetaConfig {}, &mods)?;
+    bundle.write_meta(config, &mods)?;
 
     let mut buf = vec![];
     asset_registry
@@ -1259,4 +1270,116 @@ fn patch_server_list_entry<C: Seek + Read>(asset: &mut Asset<C>) -> Result<(), I
     }
 
     Ok(())
+}
+
+fn patch_mi_spawn_mods_keep_session<C: Seek + Read>(
+    asset: &mut Asset<C>,
+) -> Result<(), IntegrationError> {
+    let ver = AssetVersion::new_from(asset);
+    let mut statements = extract_tracked_statements(asset, ver, &None);
+    let mut patched = false;
+
+    for (pi, statements) in statements.iter_mut() {
+        let is_check = asset
+            .asset_data
+            .get_export(*pi)
+            .is_some_and(|e| e.get_base_export().object_name.get_content(|c| c == "CheckKeepSession"));
+        if !is_check {
+            continue;
+        }
+        for statement in statements {
+            if let KismetExpression::ExLetBool(let_bool) = &mut statement.ex
+                && let KismetExpression::ExLocalOutVariable(out_var) =
+                    let_bool.variable_expression.as_ref()
+                && out_var
+                    .variable
+                    .new
+                    .as_ref()
+                    .and_then(|fp| fp.path.last())
+                    .is_some_and(|f| f.get_content(|c| c == "ShouldKeepSession"))
+            {
+                let_bool.assignment_expression = Box::new(ExTrue::default().into());
+                patched = true;
+                info!("patched MI_SpawnMods CheckKeepSession");
+            }
+        }
+    }
+
+    if !patched {
+        return Err(IntegrationError::GenericError {
+            msg: "failed to patch MI_SpawnMods CheckKeepSession".to_string(),
+        });
+    }
+
+    inject_tracked_statements(asset, ver, statements);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn patch_mi_spawn_mods_keep_session_roundtrip() {
+        let uasset = INTEGRATION_DIR
+            .get_file("FSD/Content/_AssemblyStorm/ModIntegration/MI_SpawnMods.uasset")
+            .unwrap()
+            .contents();
+        let uexp = INTEGRATION_DIR
+            .get_file("FSD/Content/_AssemblyStorm/ModIntegration/MI_SpawnMods.uexp")
+            .unwrap()
+            .contents();
+        let mut asset = AssetBuilder::new(Cursor::new(uasset), EngineVersion::VER_UE4_27)
+            .bulk(Cursor::new(uexp))
+            .build()
+            .unwrap();
+
+        patch_mi_spawn_mods_keep_session(&mut asset).unwrap();
+
+        let mut out_uasset = Cursor::new(Vec::new());
+        let mut out_uexp = Cursor::new(Vec::new());
+        asset
+            .write_data(&mut out_uasset, Some(&mut out_uexp))
+            .unwrap();
+        out_uasset.rewind().unwrap();
+        out_uexp.rewind().unwrap();
+
+        let reparsed = AssetBuilder::new(out_uasset, EngineVersion::VER_UE4_27)
+            .bulk(out_uexp)
+            .build()
+            .unwrap();
+
+        let check_fn = reparsed
+            .asset_data
+            .exports
+            .iter()
+            .find_map(|e| match e {
+                unreal_asset::exports::Export::FunctionExport(f)
+                    if f.get_base_export()
+                        .object_name
+                        .get_content(|c| c == "CheckKeepSession") =>
+                {
+                    Some(f)
+                }
+                _ => None,
+            })
+            .expect("CheckKeepSession export present");
+
+        let bytecode = check_fn
+            .struct_export
+            .script_bytecode
+            .as_ref()
+            .expect("script bytecode");
+        let assigned_true = bytecode.iter().any(|expr| {
+            matches!(
+                expr,
+                KismetExpression::ExLetBool(lb)
+                    if matches!(lb.variable_expression.as_ref(), KismetExpression::ExLocalOutVariable(v)
+                        if v.variable.new.as_ref().and_then(|fp| fp.path.last())
+                            .is_some_and(|n| n.get_content(|c| c == "ShouldKeepSession")))
+                    && matches!(lb.assignment_expression.as_ref(), KismetExpression::ExTrue(_))
+            )
+        });
+        assert!(assigned_true, "ShouldKeepSession must be assigned ExTrue");
+    }
 }

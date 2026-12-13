@@ -302,6 +302,8 @@
     "otherPaks": "{n} other paks",
     "autoUpdate": "Update mods on apply",
     "autoUpdateDesc": "Fetch the latest version of unpinned mods from mod.io before applying",
+    "moddedTag": "Lobby [MODDED] prefix",
+    "moddedTagDesc": "Prepend [MODDED] to public lobby names when hosting; turn off to omit the prefix. Re-apply mods after changing",
     "account": "mod.io account",
     "accountDesc": "The access token stays on this computer and is only used for reading",
     "token": "Access token",

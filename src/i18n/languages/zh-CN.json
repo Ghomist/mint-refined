@@ -302,6 +302,8 @@
     "otherPaks": "{n} 个其他 pak",
     "autoUpdate": "应用前更新模组",
     "autoUpdateDesc": "应用到游戏前，从 mod.io 获取未固定版本的模组的最新版本",
+    "moddedTag": "房间名添加 [MODDED] 前缀",
+    "moddedTagDesc": "建房时自动在公开房间名前加上 [MODDED] 标记；关闭后不再添加前缀，修改后需重新应用到游戏",
     "account": "mod.io 账号",
     "accountDesc": "访问令牌只保存在本机，只用于读取",
     "token": "访问令牌",

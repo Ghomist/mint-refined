@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Added a setting under Settings → Game to toggle the `[MODDED] ` prefix on hosted public lobby names (enabled by default). Turning it off omits the prefix in the hook and patches `MI_SpawnMods` so public lobbies stay open; re-apply mods after changing.
+- Hook DLL updates now compare file contents instead of only file size when applying mods.
+
 ## 0.5.0
 
 - New Help page: getting started, installing mods, profiles, how it works, and FAQ.

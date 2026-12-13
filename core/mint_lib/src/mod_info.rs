@@ -123,6 +123,10 @@ impl From<&str> for ModIdentifier {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// Stripped down mod info stored in the mod pak to be used in game
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Meta {
@@ -131,7 +135,15 @@ pub struct Meta {
     pub config: MetaConfig,
 }
 #[derive(Debug, Serialize, Deserialize)]
-pub struct MetaConfig {}
+pub struct MetaConfig {
+    #[serde(default = "default_true")]
+    pub modded_tag: bool,
+}
+impl Default for MetaConfig {
+    fn default() -> Self {
+        Self { modded_tag: true }
+    }
+}
 #[derive(Debug, Serialize, Deserialize)]
 pub struct MetaMod {
     pub name: String,

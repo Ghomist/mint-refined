@@ -15,7 +15,7 @@
   "info": {
     "companyName": "Ghomist",
     "productName": "mint-refined",
-    "productVersion": "0.5.0",
+    "productVersion": "0.5.1",
     "copyright": "MIT",
     "comments": "Deep Rock Galactic mod manager (based on trumank/mint)"
   }

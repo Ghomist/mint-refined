@@ -16,18 +16,27 @@ use anyhow::{Context, Result, bail};
 use fs_err as fs;
 use indexmap::IndexSet;
 use mint_lib::DRGInstallation;
-use mint_lib::mod_info::ModSpecification;
+use mint_lib::mod_info::{MetaConfig, ModSpecification};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::model::{ModInput, ReadSeek};
+
+fn default_true() -> bool {
+    true
+}
 
 #[derive(Deserialize)]
 #[serde(tag = "cmd", rename_all = "kebab-case")]
 enum Request {
     Version,
     #[serde(rename_all = "camelCase")]
-    Integrate { game_pak: PathBuf, mods: Vec<ModInput> },
+    Integrate {
+        game_pak: PathBuf,
+        mods: Vec<ModInput>,
+        #[serde(default = "default_true")]
+        modded_tag: bool,
+    },
     #[serde(rename_all = "camelCase")]
     Uninstall { game_pak: PathBuf, #[serde(default)] modio_ids: Vec<u32> },
     Inspect { paths: Vec<PathBuf> },
@@ -81,13 +90,19 @@ fn handle(req: Request) -> Result<Value, Failure> {
             "version": mint_lib::built_info::version(),
             "hook": cfg!(feature = "hook"),
         })),
-        Request::Integrate { game_pak, mods } => {
+        Request::Integrate {
+            game_pak,
+            mods,
+            modded_tag,
+        } => {
             let count = mods.len();
             let installation = DRGInstallation::from_pak_path(&game_pak)
                 .context("not a Deep Rock Galactic game pak")?;
-            integrate::integrate(&game_pak, mods).map_err(|e| Failure {
-                mod_url: e.mod_url().map(str::to_owned),
-                message: snafu::Report::from_error(&e).to_string(),
+            integrate::integrate(&game_pak, mods, MetaConfig { modded_tag }).map_err(|e| {
+                Failure {
+                    mod_url: e.mod_url().map(str::to_owned),
+                    message: snafu::Report::from_error(&e).to_string(),
+                }
             })?;
             let hook = installation
                 .binaries_directory()

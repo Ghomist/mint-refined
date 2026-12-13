@@ -22,9 +22,9 @@ type IntegrateResult struct {
 	Count    int    `json:"count"`
 }
 
-func (k *Kernel) Integrate(ctx context.Context, gamePak string, mods []IntegrateMod, onEvent func(Event)) (*IntegrateResult, error) {
+func (k *Kernel) Integrate(ctx context.Context, gamePak string, mods []IntegrateMod, moddedTag bool, onEvent func(Event)) (*IntegrateResult, error) {
 	var res IntegrateResult
-	err := k.Call(ctx, map[string]any{"cmd": "integrate", "gamePak": gamePak, "mods": mods}, &res, onEvent)
+	err := k.Call(ctx, map[string]any{"cmd": "integrate", "gamePak": gamePak, "mods": mods, "moddedTag": moddedTag}, &res, onEvent)
 	return &res, err
 }
 

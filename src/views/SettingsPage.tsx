@@ -141,6 +141,12 @@ export default function SettingsPage() {
               field: field(!!settings?.autoUpdateMods, v => void saveSettings({ autoUpdateMods: v }))
             },
             {
+              type: "switch",
+              label: t("settings.moddedTag"),
+              tip: t("settings.moddedTagDesc"),
+              field: field(settings?.moddedTag ?? true, v => void saveSettings({ moddedTag: v }).then(refreshGame))
+            },
+            {
               type: "button",
               label: t("game.openFolder"),
               text: t("common.open"),

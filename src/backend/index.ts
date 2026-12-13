@@ -71,7 +71,7 @@ export const backend = {
   // settings
   setGamePath: (p: string) => Go.SetGamePath(p),
   detectGame: () => Go.DetectGame(),
-  updateSettings: (patch: Partial<Pick<SettingsView, "language" | "checkAppUpdates" | "autoUpdateMods" | "disabledLints">>) =>
+  updateSettings: (patch: Partial<Pick<SettingsView, "language" | "checkAppUpdates" | "autoUpdateMods" | "moddedTag" | "disabledLints">>) =>
     Go.UpdateSettings(patch as app.SettingsPatch),
 
   // token

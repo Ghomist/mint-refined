@@ -20,7 +20,9 @@ pub fn kismet_hooks() -> &'static [(&'static str, ExecFn)] {
 }
 
 pub unsafe fn init_hooks() -> Result<()> {
-    if let Ok(server_name) = &globals().resolution.server_name {
+    if globals().meta.config.modded_tag
+        && let Ok(server_name) = &globals().resolution.server_name
+    {
         unsafe {
             GetServerName
                 .initialize(
